@@ -1,0 +1,7 @@
+# Image for event-driven functions: scout, mail and brief.
+# Each function sets its handler with a command override in the CDK stack.
+FROM public.ecr.aws/lambda/python:3.13
+
+COPY jobs ${LAMBDA_TASK_ROOT}/jobs
+
+CMD ["jobs.handlers.scout"]

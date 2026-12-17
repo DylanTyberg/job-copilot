@@ -1,0 +1,9 @@
+node_modules/
+cdk.out/
+infra/*.js
+infra/*.d.ts
+!infra/jest.config.js
+.env
+*.pyc
+__pycache__/
+web/dist/

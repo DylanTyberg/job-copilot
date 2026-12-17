@@ -1,0 +1,17 @@
+# Web image for the API and MCP functions, run behind Lambda Web Adapter.
+# The adapter turns Lambda invocations into HTTP requests to the server on port 8080.
+# Each function picks its app with a command override in the CDK stack
+# (the default command below runs the API).
+FROM public.ecr.aws/docker/library/python:3.13-slim
+
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt/extensions/lambda-adapter
+
+ENV PORT=8080 PYTHONUNBUFFERED=1
+WORKDIR /var/task
+
+COPY requirements.web.txt .
+RUN pip install --no-cache-dir -r requirements.web.txt
+
+COPY app ./app
+
+CMD ["python", "-m", "uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8080"]
