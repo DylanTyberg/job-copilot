@@ -107,5 +107,14 @@ export class DataStack extends cdk.Stack {
       },
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
+
+    new cdk.CfnOutput(this, 'FactsTableName', {
+      value: this.facts.tableName,
+      description: 'Pass to backend/scripts/seed_facts.py --table',
+    });
+    new cdk.CfnOutput(this, 'PipelineTableName', {
+      value: this.pipeline.tableName,
+      description: 'Pass to backend/scripts/seed_preferences.py --table',
+    });
   }
 }

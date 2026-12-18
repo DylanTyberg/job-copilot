@@ -1,0 +1,6 @@
+{
+  "region": "us-east-1",
+  "userPoolId": "us-east-1_XXXXXXXXX",
+  "clientId": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "cognitoDomain": "job-copilot-htytun.auth.us-east-1.amazoncognito.com"
+}

@@ -1,5 +1,5 @@
 import * as cdk from 'aws-cdk-lib/core';
-import { Template } from 'aws-cdk-lib/assertions';
+import { Match, Template } from 'aws-cdk-lib/assertions';
 import { buildApp } from '../lib/job-copilot-app';
 
 const context = {
@@ -62,8 +62,7 @@ describe('Job Copilot infrastructure', () => {
     backend.resourcePropertiesCountIs('AWS::SNS::Subscription', { Protocol: 'sms' }, 0);
   });
 
-  test('daily scout schedule, inbound mail rule and MX record', () => {
-    backend.hasResourceProperties('AWS::Events::Rule', { ScheduleExpression: 'cron(0 12 * * ? *)' });
+  test('inbound mail rule and MX record', () => {
     backend.hasResourceProperties('AWS::SES::ReceiptRule', {
       Rule: { Recipients: ['inbox.example.com'], ScanEnabled: true },
     });
@@ -90,6 +89,43 @@ describe('Job Copilot infrastructure', () => {
       },
     });
     web.hasResourceProperties('AWS::Route53::RecordSet', { Type: 'A', Name: 'jobs.example.com.' });
+  });
+
+  test('scan now: the api can invoke the scout, which runs once per trigger', () => {
+    backend.hasResourceProperties('AWS::Lambda::Function', {
+      Environment: { Variables: Match.objectLike({ SCOUT_FUNCTION_NAME: Match.anyValue() }) },
+    });
+    backend.hasResourceProperties('AWS::Lambda::EventInvokeConfig', { MaximumRetryAttempts: 0 });
+    backend.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({ Action: 'lambda:InvokeFunction', Effect: 'Allow' }),
+        ]),
+      },
+    });
+  });
+
+  test('scout runs twice on weekdays and once on weekend days', () => {
+    backend.hasResourceProperties('AWS::Events::Rule', {
+      ScheduleExpression: 'cron(0 12,20 ? * MON-FRI *)',
+    });
+    backend.hasResourceProperties('AWS::Events::Rule', {
+      ScheduleExpression: 'cron(0 14 ? * SAT,SUN *)',
+    });
+  });
+
+  test('model access is limited to the configured model', () => {
+    const policies = JSON.stringify(Object.values(backend.findResources('AWS::IAM::Policy')));
+    expect(policies).toContain('foundation-model/test-model');
+    expect(policies).not.toContain('foundation-model/anthropic.*');
+  });
+
+  test('site gets its Cognito settings from a deployed config.json', () => {
+    const deployments = web.findResources('Custom::CDKBucketDeployment');
+    const markers = JSON.stringify(Object.values(deployments).map((d) => d.Properties.SourceMarkers));
+    // the user pool id and client id are imported from the Backend stack, not hard-coded
+    expect(markers).toContain('ExportsOutputRefUserPool');
+    expect(markers).toContain('ExportsOutputRefUserPoolWebClient');
   });
 
   test('budget and alarms are in place', () => {

@@ -30,6 +30,8 @@ const BACKEND_DIR = path.join(__dirname, '..', '..', 'backend');
 export class BackendStack extends cdk.Stack {
   readonly apiUrl: lambda.FunctionUrl;
   readonly mcpUrl: lambda.FunctionUrl;
+  /** Browser-safe Cognito settings, written to /config.json by the Web stack. */
+  readonly cognito: { userPoolId: string; clientId: string; domain: string };
   readonly alertsTopic: sns.Topic;
   readonly dlq: sqs.Queue;
   readonly monitoredFunctions: { name: string; fn: lambda.IFunction }[];
@@ -86,6 +88,11 @@ export class BackendStack extends cdk.Stack {
     });
     const cognitoDomainPrefix = 'job-copilot-' + config.domainName.split('.')[0];
     userPool.addDomain('HostedUiDomain', { cognitoDomain: { domainPrefix: cognitoDomainPrefix } });
+    this.cognito = {
+      userPoolId: userPool.userPoolId,
+      clientId: userPoolClient.userPoolClientId,
+      domain: `${cognitoDomainPrefix}.auth.${this.region}.amazoncognito.com`,
+    };
 
     // ------------------------------------------------------------- functions
     const logGroup = (name: string) =>
@@ -134,6 +141,25 @@ export class BackendStack extends cdk.Stack {
       onFailure: new destinations.SqsDestination(this.dlq),
     });
 
+    // The scout is defined early because the API starts it on demand (Scan now).
+    const scoutFn = new lambda.DockerImageFunction(this, 'ScoutFn', {
+      ...fnDefaults,
+      code: jobsImage('jobs.handlers.scout'),
+      timeout: cdk.Duration.minutes(15),
+      logGroup: logGroup('ScoutFn'),
+      environment: {
+        ...baseEnv,
+        APP_URL: `https://${config.appDomain}`,
+        ALERT_SCORE: '80', // roles at or above this score are included in the alert email
+        SCOUT_MAX_SCORED: '60', // cap on model calls per scan
+        DISCOVERY_QUERIES_PER_RUN: '8', // Tavily searches per scan, 1 credit each (about 420 a month)
+        TAVILY_MONTHLY_CREDITS: '600', // discovery stops at this many credits a month; the free plan has 1,000
+      },
+      // A rerun would re-read every board for nothing; the next scan retries anything that failed.
+      retryAttempts: 0,
+      onFailure: new destinations.SqsDestination(this.dlq),
+    });
+
     const apiFn = new lambda.DockerImageFunction(this, 'ApiFn', {
       ...fnDefaults,
       code: webImage(),
@@ -144,6 +170,7 @@ export class BackendStack extends cdk.Stack {
         ...baseEnv,
         CHECKPOINTS_TABLE: data.checkpoints.tableName,
         BRIEF_FUNCTION_NAME: briefFn.functionName,
+        SCOUT_FUNCTION_NAME: scoutFn.functionName,
         COGNITO_USER_POOL_ID: userPool.userPoolId,
         COGNITO_CLIENT_ID: userPoolClient.userPoolClientId,
         AWS_LWA_INVOKE_MODE: 'response_stream',
@@ -162,14 +189,6 @@ export class BackendStack extends cdk.Stack {
         AWS_LWA_INVOKE_MODE: 'buffered',
         AWS_LWA_READINESS_CHECK_PATH: '/health',
       },
-    });
-
-    const scoutFn = new lambda.DockerImageFunction(this, 'ScoutFn', {
-      ...fnDefaults,
-      code: jobsImage('jobs.handlers.scout'),
-      timeout: cdk.Duration.minutes(15),
-      logGroup: logGroup('ScoutFn'),
-      environment: baseEnv,
     });
 
     const mailFn = new lambda.DockerImageFunction(this, 'MailFn', {
@@ -196,10 +215,24 @@ export class BackendStack extends cdk.Stack {
     this.mcpUrl = mcpFn.addFunctionUrl({ authType: lambda.FunctionUrlAuthType.NONE });
 
     // -------------------------------------------------------------- triggers
-    new events.Rule(this, 'ScoutSchedule', {
-      description: 'Daily role scout',
-      schedule: events.Schedule.cron({ minute: '0', hour: String(config.scoutHourUtc) }),
-      targets: [new targets.LambdaFunction(scoutFn, { deadLetterQueue: this.dlq, retryAttempts: 2 })],
+    // Twice on weekdays (scoutHourUtc and eight hours later), once on weekend days.
+    // With scoutHourUtc = 12 that is about 7am and 3pm US Eastern on weekdays, and 9am on weekends.
+    const scoutTarget = () =>
+      new targets.LambdaFunction(scoutFn, { deadLetterQueue: this.dlq, retryAttempts: 2 });
+    const firstRun = config.scoutHourUtc;
+    new events.Rule(this, 'ScoutWeekdays', {
+      description: 'Role scout, twice on weekdays',
+      schedule: events.Schedule.cron({
+        minute: '0',
+        hour: `${firstRun},${(firstRun + 8) % 24}`,
+        weekDay: 'MON-FRI',
+      }),
+      targets: [scoutTarget()],
+    });
+    new events.Rule(this, 'ScoutWeekends', {
+      description: 'Role scout, once on weekend days',
+      schedule: events.Schedule.cron({ minute: '0', hour: String((firstRun + 2) % 24), weekDay: 'SAT,SUN' }),
+      targets: [scoutTarget()],
     });
 
     mailBucket.addEventNotification(
@@ -233,12 +266,14 @@ export class BackendStack extends cdk.Stack {
     });
 
     // ------------------------------------------------------------------- IAM
+    // Allow only the configured model. A cross-region inference profile id like
+    // "us.anthropic.claude-sonnet-5" needs the underlying model in every region it can route to.
+    const baseModelId = config.bedrockModelId.replace(/^(us|eu|apac|global|us-gov)\./, '');
     const bedrock = new iam.PolicyStatement({
       actions: ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
       resources: [
-        'arn:aws:bedrock:*::foundation-model/anthropic.*',
-        'arn:aws:bedrock:*::foundation-model/amazon.nova*',
-        `arn:aws:bedrock:*:${this.account}:inference-profile/*`,
+        `arn:aws:bedrock:*::foundation-model/${baseModelId}`,
+        `arn:aws:bedrock:*:${this.account}:inference-profile/*${baseModelId}`,
       ],
     });
 
@@ -251,6 +286,7 @@ export class BackendStack extends cdk.Stack {
     data.secret.grantRead(apiFn);
     this.alertsTopic.grantPublish(apiFn);
     briefFn.grantInvoke(apiFn);
+    scoutFn.grantInvoke(apiFn);
     apiFn.addToRolePolicy(bedrock);
 
     // mcp: the tool surface (no model access)
@@ -261,9 +297,9 @@ export class BackendStack extends cdk.Stack {
     data.secret.grantRead(mcpFn);
     this.alertsTopic.grantPublish(mcpFn);
 
-    // scout: reads facts, writes postings
+    // scout: reads facts and preferences, writes postings and its scan status
     data.facts.grantReadData(scoutFn);
-    data.pipeline.grantReadData(scoutFn);
+    data.pipeline.grantReadWriteData(scoutFn);
     data.postings.grantReadWriteData(scoutFn);
     data.secret.grantRead(scoutFn);
     this.alertsTopic.grantPublish(scoutFn);

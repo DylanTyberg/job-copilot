@@ -16,6 +16,7 @@ export interface WebStackProps extends cdk.StackProps {
   readonly config: AppConfig;
   readonly apiUrl: lambda.FunctionUrl;
   readonly mcpUrl: lambda.FunctionUrl;
+  readonly cognito: { userPoolId: string; clientId: string; domain: string };
 }
 
 /**
@@ -108,6 +109,14 @@ function handler(event) {
               'index.html',
               '<!doctype html><meta charset="utf-8"><title>Job Copilot</title><h1>Job Copilot</h1><p>Placeholder until the React app is built.</p>',
             ),
+        // Listed last so it wins over any local web/public/config.json that ended up in dist.
+        // The React app reads this at startup, so no Cognito ids are baked into the build.
+        s3deploy.Source.jsonData('config.json', {
+          region: this.region,
+          userPoolId: props.cognito.userPoolId,
+          clientId: props.cognito.clientId,
+          cognitoDomain: props.cognito.domain,
+        }),
       ],
     });
 

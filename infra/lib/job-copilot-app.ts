@@ -21,6 +21,7 @@ export function buildApp(app: cdk.App) {
     config,
     apiUrl: backend.apiUrl,
     mcpUrl: backend.mcpUrl,
+    cognito: backend.cognito,
   });
   const guardrails = new GuardrailsStack(app, `${config.prefix}-Guardrails`, {
     env,

@@ -7,9 +7,14 @@ log.setLevel(logging.INFO)
 
 
 def scout(event, context):
-    """Daily role scout (EventBridge schedule)."""
-    log.info("scout invoked: %s", json.dumps(event))
-    return {"ok": True}
+    """Role scout. Runs daily (EventBridge) and on demand (the Scan now button)."""
+    from app.config import settings
+
+    from . import scout as scout_job
+
+    profile_id = (event or {}).get("profileId") or settings().default_profile
+    status = scout_job.run(profile_id, seconds_left=lambda: context.get_remaining_time_in_millis() / 1000)
+    return status.model_dump()
 
 
 def mail(event, context):

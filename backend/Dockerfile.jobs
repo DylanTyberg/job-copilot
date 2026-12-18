@@ -2,6 +2,11 @@
 # Each function sets its handler with a command override in the CDK stack.
 FROM public.ecr.aws/lambda/python:3.13
 
+COPY requirements.jobs.txt .
+RUN pip install --no-cache-dir -r requirements.jobs.txt --target ${LAMBDA_TASK_ROOT}
+
+# app/ holds the shared models and DynamoDB access that the API also uses.
+COPY app ${LAMBDA_TASK_ROOT}/app
 COPY jobs ${LAMBDA_TASK_ROOT}/jobs
 
 CMD ["jobs.handlers.scout"]

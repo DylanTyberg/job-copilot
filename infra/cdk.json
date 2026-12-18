@@ -119,7 +119,7 @@
     "alertEmail": "dylan.tyberg@gmail.com",
     "monthlyBudgetUsd": 25,
     "defaultProfileId": "me",
-    "bedrockModelId": "REPLACE_WITH_BEDROCK_MODEL_OR_INFERENCE_PROFILE_ID",
+    "bedrockModelId": "us.anthropic.claude-sonnet-4-6",
     "scoutHourUtc": 12,
     "apiReservedConcurrency": null,
     "mcpReservedConcurrency": null

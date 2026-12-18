@@ -1,0 +1,331 @@
+[
+  {
+    "type": "education",
+    "title": "B.S. Computer Science, Virginia Tech",
+    "text": "Earned a B.S. in Computer Science from Virginia Tech in August 2026, completed in 3 years, with a 3.08 GPA.",
+    "details": "",
+    "org": "Virginia Tech",
+    "startDate": "",
+    "endDate": "2026-08",
+    "tags": [
+      "education",
+      "computer science"
+    ]
+  },
+  {
+    "type": "project",
+    "title": "Capstone: graduate plan of study system",
+    "text": "Collaborated on a 3-person Agile/Scrum team across 10 one-week sprints to design, build and demo a graduate plan of study system.",
+    "details": "Took part in sprint planning, standups and retrospectives.",
+    "org": "Virginia Tech",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "agile",
+      "scrum",
+      "teamwork",
+      "capstone"
+    ]
+  },
+  {
+    "type": "achievement",
+    "title": "Three AWS certifications",
+    "text": "Holds 3 AWS certifications: Solutions Architect Associate, Developer Associate and Cloud Practitioner.",
+    "details": "",
+    "org": "",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "aws",
+      "certification"
+    ]
+  },
+  {
+    "type": "skill",
+    "title": "Languages and frontend",
+    "text": "Works in JavaScript, TypeScript, Python, Java, SQL and HTML/CSS, with React and Next.js on the front end and pandas and NumPy for data work.",
+    "details": "",
+    "org": "",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "javascript",
+      "typescript",
+      "python",
+      "java",
+      "sql",
+      "react",
+      "next.js",
+      "pandas",
+      "numpy"
+    ]
+  },
+  {
+    "type": "skill",
+    "title": "Backend and databases",
+    "text": "Builds backends with Node.js, Express.js, Django and RESTful APIs on serverless architecture, using DynamoDB and PostgreSQL.",
+    "details": "",
+    "org": "",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "node.js",
+      "express",
+      "django",
+      "rest",
+      "serverless",
+      "dynamodb",
+      "postgresql"
+    ]
+  },
+  {
+    "type": "skill",
+    "title": "AI and LLM engineering",
+    "text": "Integrates LLMs and AI agents using Amazon Bedrock, Amazon Comprehend and Amazon Textract, and uses AI-assisted development.",
+    "details": "",
+    "org": "",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "bedrock",
+      "llm",
+      "ai agents",
+      "comprehend",
+      "textract"
+    ]
+  },
+  {
+    "type": "skill",
+    "title": "AWS services",
+    "text": "Has worked with AWS Lambda, API Gateway, DynamoDB, S3, Cognito, Bedrock, EventBridge, CloudFront, ECS, Fargate, ECR, SQS, Textract, KMS, WAF, CloudTrail, VPC and IAM.",
+    "details": "",
+    "org": "",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "aws",
+      "lambda",
+      "api gateway",
+      "dynamodb",
+      "s3",
+      "cognito",
+      "eventbridge",
+      "cloudfront",
+      "ecs",
+      "fargate",
+      "sqs",
+      "kms",
+      "waf",
+      "iam",
+      "vpc"
+    ]
+  },
+  {
+    "type": "skill",
+    "title": "DevOps and methodologies",
+    "text": "Defines infrastructure as code with AWS CDK, builds CI/CD with GitHub Actions, uses Docker, and works in Agile/Scrum sprints.",
+    "details": "",
+    "org": "",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "cdk",
+      "infrastructure as code",
+      "github actions",
+      "ci/cd",
+      "docker",
+      "agile",
+      "scrum"
+    ]
+  },
+  {
+    "type": "skill",
+    "title": "Application security",
+    "text": "Applies security practices including the OWASP Top 10, IAM least privilege, KMS, WAF and VPC endpoints, and tests with Burp Suite and Nmap.",
+    "details": "",
+    "org": "",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "security",
+      "owasp",
+      "iam",
+      "kms",
+      "waf",
+      "burp suite",
+      "nmap"
+    ]
+  },
+  {
+    "type": "project",
+    "title": "Fintech platform: serverless market analysis and paper trading",
+    "text": "Built a full-stack serverless microservices platform that processes real-time market data for 4,000+ stocks across 10+ React pages, with interactive multi-timeframe charts, a paper-trading simulator and an LLM-powered AI investment agent built on Amazon Bedrock.",
+    "details": "Live at fintech-platform.htytun.com. Stack: AWS Lambda, API Gateway, DynamoDB, EventBridge, Cognito, Bedrock, S3, CloudFront, EC2, RDS, Django, React, JavaScript.",
+    "org": "Serverless Financial Market Analysis & Paper Trading Platform",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "serverless",
+      "react",
+      "bedrock",
+      "lambda",
+      "dynamodb",
+      "fintech",
+      "full-stack"
+    ]
+  },
+  {
+    "type": "achievement",
+    "title": "Fintech platform: Polygon.io integration with caching",
+    "text": "Integrated the Polygon.io financial data API with EventBridge scheduling and intelligent DynamoDB caching for watchlisted stocks, significantly reducing third-party API costs and latency.",
+    "details": "Live at fintech-platform.htytun.com. Stack: AWS Lambda, API Gateway, DynamoDB, EventBridge, Cognito, Bedrock, S3, CloudFront, EC2, RDS, Django, React, JavaScript.",
+    "org": "Serverless Financial Market Analysis & Paper Trading Platform",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "eventbridge",
+      "dynamodb",
+      "caching",
+      "api integration",
+      "performance"
+    ]
+  },
+  {
+    "type": "achievement",
+    "title": "Fintech platform: async polling around the API Gateway timeout",
+    "text": "Engineered an async request/polling architecture to handle long-running Bedrock AI responses, bypassing the API Gateway 29-second timeout while keeping the UX responsive.",
+    "details": "Live at fintech-platform.htytun.com. Stack: AWS Lambda, API Gateway, DynamoDB, EventBridge, Cognito, Bedrock, S3, CloudFront, EC2, RDS, Django, React, JavaScript.",
+    "org": "Serverless Financial Market Analysis & Paper Trading Platform",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "bedrock",
+      "api gateway",
+      "async",
+      "architecture",
+      "llm"
+    ]
+  },
+  {
+    "type": "project",
+    "title": "Fintech platform: Django risk and behavioral analytics service",
+    "text": "Built a Django risk and behavioral analytics service on EC2 that analyzes each user's trading activity against 3 years of daily price history, computing insights with pandas and NumPy.",
+    "details": "Live at fintech-platform.htytun.com. Stack: AWS Lambda, API Gateway, DynamoDB, EventBridge, Cognito, Bedrock, S3, CloudFront, EC2, RDS, Django, React, JavaScript.",
+    "org": "Serverless Financial Market Analysis & Paper Trading Platform",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "django",
+      "ec2",
+      "pandas",
+      "numpy",
+      "analytics",
+      "python"
+    ]
+  },
+  {
+    "type": "project",
+    "title": "Fintech platform: relational schema for market data and trades",
+    "text": "Designed a relational RDS schema storing daily bars for 4,000+ equities and full trade history, using SQL to join market data with user trades for portfolio-level analytics.",
+    "details": "Live at fintech-platform.htytun.com. Stack: AWS Lambda, API Gateway, DynamoDB, EventBridge, Cognito, Bedrock, S3, CloudFront, EC2, RDS, Django, React, JavaScript.",
+    "org": "Serverless Financial Market Analysis & Paper Trading Platform",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "rds",
+      "sql",
+      "database design",
+      "postgresql"
+    ]
+  },
+  {
+    "type": "project",
+    "title": "Document platform: PII detection, summarization and PDF redaction",
+    "text": "Built a full-stack serverless document platform with AI-powered PII detection, summarization and automated PDF redaction, blacking out detected entities using Textract async bounding-box coordinates, with an in-browser original/redacted toggle.",
+    "details": "Live at doc-processing-platform.htytun.com. Stack: AWS S3, Lambda, SQS, API Gateway, Bedrock, Textract, DynamoDB, Cognito, KMS, WAF, CloudTrail, CDK, React, TypeScript.",
+    "org": "Intelligent Document Processing Platform",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "serverless",
+      "textract",
+      "bedrock",
+      "pii",
+      "react",
+      "typescript",
+      "full-stack"
+    ]
+  },
+  {
+    "type": "achievement",
+    "title": "Document platform: async processing pipeline",
+    "text": "Engineered an async processing pipeline with SQS-driven Lambda consumers for PII detection and summarization, and a Textract to SNS to SQS to Lambda redaction path that maps Comprehend entity offsets to PDF coordinates using pdf-lib.",
+    "details": "Live at doc-processing-platform.htytun.com. Stack: AWS S3, Lambda, SQS, API Gateway, Bedrock, Textract, DynamoDB, Cognito, KMS, WAF, CloudTrail, CDK, React, TypeScript.",
+    "org": "Intelligent Document Processing Platform",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "sqs",
+      "lambda",
+      "textract",
+      "comprehend",
+      "pdf-lib",
+      "event-driven",
+      "architecture"
+    ]
+  },
+  {
+    "type": "achievement",
+    "title": "Document platform: security by design with CDK",
+    "text": "Implemented security by design across the full stack with KMS encryption at rest, S3 signed URLs, Cognito MFA, per-Lambda IAM least privilege, WAF with OWASP managed rules and PII auto-classification, all defined as infrastructure as code in AWS CDK.",
+    "details": "Live at doc-processing-platform.htytun.com. Stack: AWS S3, Lambda, SQS, API Gateway, Bedrock, Textract, DynamoDB, Cognito, KMS, WAF, CloudTrail, CDK, React, TypeScript.",
+    "org": "Intelligent Document Processing Platform",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "security",
+      "kms",
+      "cognito",
+      "mfa",
+      "iam",
+      "waf",
+      "owasp",
+      "cdk",
+      "infrastructure as code"
+    ]
+  },
+  {
+    "type": "project",
+    "title": "Security assessment of my own AWS platform",
+    "text": "Conducted a full-scope security assessment of a self-owned AWS platform following the OWASP WSTG methodology, found 22 issues (3 critical and 7 high) across web, API, AWS infrastructure and LLM attack surfaces, and remediated all of them through CDK.",
+    "details": "Write-up at pentest.htytun.com. Tools: Burp Suite, AWS CLI, curl, Nmap, OWASP WSTG.",
+    "org": "Offensive Security Assessment of Self-Hosted AWS Applications",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "security",
+      "pentest",
+      "owasp",
+      "burp suite",
+      "aws",
+      "cdk",
+      "llm security"
+    ]
+  },
+  {
+    "type": "achievement",
+    "title": "Found a critical IDOR and hardened an open Bedrock endpoint",
+    "text": "Discovered and exploited a critical IDOR that let any authenticated user access arbitrary financial profiles, and hardened an unauthenticated Bedrock endpoint that was exposed to unbounded API-cost abuse.",
+    "details": "Write-up at pentest.htytun.com. Tools: Burp Suite, AWS CLI, curl, Nmap, OWASP WSTG.",
+    "org": "Offensive Security Assessment of Self-Hosted AWS Applications",
+    "startDate": "",
+    "endDate": "",
+    "tags": [
+      "security",
+      "idor",
+      "bedrock",
+      "api security",
+      "cost control"
+    ]
+  }
+]

@@ -1,0 +1,4 @@
+-r requirements.web.txt
+pytest>=8
+moto[dynamodb,secretsmanager]>=5
+httpx>=0.27

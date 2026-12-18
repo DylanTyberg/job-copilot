@@ -1,0 +1,104 @@
+{
+  "targetRoles": [
+    "Software Engineer",
+    "Full Stack Engineer",
+    "Backend Engineer",
+    "Cloud Engineer",
+    "Platform Engineer",
+    "AI Engineer"
+  ],
+  "locations": [
+    "New York, NY",
+    "Remote (US)"
+  ],
+  "remotePreference": "any",
+  "minSalary": null,
+  "dealBreakers": [
+    "Requires 5 or more years of professional experience",
+    "Requires an active US security clearance"
+  ],
+  "avoidTitleWords": [
+    "senior",
+    "sr",
+    "staff",
+    "principal",
+    "lead",
+    "manager",
+    "director",
+    "head",
+    "vp",
+    "intern",
+    "internship"
+  ],
+  "watchlist": [
+    {
+      "name": "Stripe",
+      "ats": "greenhouse",
+      "boardToken": "stripe"
+    },
+    {
+      "name": "Datadog",
+      "ats": "greenhouse",
+      "boardToken": "datadog"
+    },
+    {
+      "name": "MongoDB",
+      "ats": "greenhouse",
+      "boardToken": "mongodb"
+    },
+    {
+      "name": "Cloudflare",
+      "ats": "greenhouse",
+      "boardToken": "cloudflare"
+    },
+    {
+      "name": "Anthropic",
+      "ats": "greenhouse",
+      "boardToken": "anthropic"
+    },
+    {
+      "name": "Squarespace",
+      "ats": "greenhouse",
+      "boardToken": "squarespace"
+    },
+    {
+      "name": "Palantir",
+      "ats": "lever",
+      "boardToken": "palantir"
+    },
+    {
+      "name": "Spotify",
+      "ats": "lever",
+      "boardToken": "spotify"
+    },
+    {
+      "name": "Ramp",
+      "ats": "ashby",
+      "boardToken": "ramp"
+    },
+    {
+      "name": "Notion",
+      "ats": "ashby",
+      "boardToken": "notion"
+    },
+    {
+      "name": "OpenAI",
+      "ats": "ashby",
+      "boardToken": "openai"
+    },
+    {
+      "name": "Vanta",
+      "ats": "ashby",
+      "boardToken": "vanta"
+    }
+  ],
+  "notes": "Recent computer science graduate (August 2026) with serverless AWS, React and LLM project experience. Looking for entry-level and early-career roles in cloud-native, full-stack or AI engineering.",
+  "discoveryKeywords": [
+    "entry level",
+    "new grad",
+    "early career",
+    "startup"
+  ],
+  "maxYearsExperience": 3,
+  "maxPostingAgeDays": 7
+}
