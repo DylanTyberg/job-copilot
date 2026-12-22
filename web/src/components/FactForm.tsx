@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FACT_TYPES } from '../types'
+import { FACT_TYPES, WANT_TYPES } from '../types'
 import type { Fact, FactInput, FactType } from '../types'
 
 const EMPTY: FactInput = {
@@ -26,6 +26,12 @@ interface Props {
   initial?: Fact
   onSave: (fact: FactInput) => Promise<void>
   onCancel: () => void
+}
+
+const WANT_EXAMPLES: Partial<Record<FactType, string>> = {
+  goal: 'I want my first role to be on a team where senior engineers mentor me and I ship to real users within months.',
+  preference: 'I prefer small teams (under 50 people) and engineering-led cultures over heavy process.',
+  interest: 'Developer tools, infrastructure and anything that makes other engineers faster.',
 }
 
 export function FactForm({ initial, onSave, onCancel }: Props) {
@@ -61,6 +67,8 @@ export function FactForm({ initial, onSave, onCancel }: Props) {
     }
   }
 
+  const wants = WANT_TYPES.includes(form.type)
+
   return (
     <form className="card form" onSubmit={submit}>
       <h2>{initial ? 'Edit fact' : 'New fact'}</h2>
@@ -83,16 +91,24 @@ export function FactForm({ initial, onSave, onCancel }: Props) {
         </label>
       </div>
       <label>
-        The fact, in one or two sentences
+        {wants ? 'What you want, in one or two sentences' : 'The fact, in one or two sentences'}
         <textarea
           rows={3}
           value={form.text}
           maxLength={1000}
           required
-          placeholder="Cut p95 API latency from 900 ms to 220 ms by moving session state to DynamoDB."
+          placeholder={
+            wants
+              ? WANT_EXAMPLES[form.type] ?? ''
+              : 'Cut p95 API latency from 900 ms to 220 ms by moving session state to DynamoDB.'
+          }
           onChange={(e) => set('text', e.target.value)}
         />
-        <span className="hint">Agents may only claim what is written here, so include real numbers.</span>
+        <span className="hint">
+          {wants
+            ? 'The scoring agent always sees this and uses it to judge fit. It is never used as a claim about your experience, so briefs and outreach drafts do not see it.'
+            : 'Agents may only claim what is written here, so include real numbers.'}
+        </span>
       </label>
       <label>
         Details (optional)

@@ -16,6 +16,13 @@ from jobs.discovery import board_from_url, build_queries, pick_queries
         ("https://boards.greenhouse.io/embed/job_app?for=tinyco&token=9", ("greenhouse", "tinyco")),
         ("https://jobs.lever.co/widgets/6ed76ce8-4156", ("lever", "widgets")),
         ("https://jobs.ashbyhq.com/new-startup/34413f8d", ("ashby", "new-startup")),
+        ("https://apply.workable.com/tinyco/j/ABC123DEF4/", ("workable", "tinyco")),
+        ("https://apply.workable.com/j/ABC123DEF4", None),
+        ("https://acme.workable.com/jobs/123456", ("workable", "acme")),
+        ("https://jobs.smartrecruiters.com/Acme1/743999-software-engineer", ("smartrecruiters", "Acme1")),
+        ("https://jobs.smartrecruiters.com/oneclick-ui/company/Acme1/publication/abc", ("smartrecruiters", "Acme1")),
+        ("https://jobs.smartrecruiters.com/oneclick-ui", None),
+        ("https://www.workable.com/jobs", None),
         ("https://boards.greenhouse.io/embed/job_app", None),
         ("https://boards.greenhouse.io/", None),
         ("https://example.com/acme/jobs/1", None),
@@ -71,9 +78,9 @@ def test_run_queries_collects_boards_and_web_jobs():
         if "jobs.lever.co" in body["include_domains"]:
             return {"results": [result("https://jobs.lever.co/widgets/abc"), result("https://jobs.lever.co/widgets/def")]}
         return {"results": [
-            result("https://apply.workable.com/tinyco/j/ABC123/", "Software Engineer at TinyCo - Workable"),
-            result("https://apply.workable.com/tinyco/j/OLD/", "Senior Software Engineer at TinyCo"),
-            result("https://apply.workable.com/tinyco/j/DES/", "Product Designer at TinyCo"),
+            result("https://jobs.jobvite.com/tinyco/job/ABC123", "Software Engineer at TinyCo - Workable"),
+            result("https://jobs.jobvite.com/tinyco/job/OLD", "Senior Software Engineer at TinyCo"),
+            result("https://jobs.jobvite.com/tinyco/job/DES", "Product Designer at TinyCo"),
             result("https://spam.example/jobs", "Software Engineer"),
         ]}
 
@@ -150,8 +157,8 @@ def search_post_factory(log):
                                 result("https://boards.greenhouse.io/acme/jobs/9")]}
         if "apply.workable.com" in body["include_domains"]:
             return {"results": [
-                result("https://apply.workable.com/tinyco/j/ABC/", "Software Engineer at TinyCo", "Python and AWS role."),
-                result("https://apply.workable.com/tinyco/j/CLOSED/", "Software Engineer - Closed", "Closed role page"),
+                result("https://jobs.jobvite.com/tinyco/job/ABC", "Software Engineer at TinyCo", "Python and AWS role."),
+                result("https://jobs.jobvite.com/tinyco/job/CLOSED", "Software Engineer - Closed", "Closed role page"),
             ]}
         return {"results": []}
     return post

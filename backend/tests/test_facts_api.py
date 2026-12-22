@@ -92,14 +92,48 @@ def test_preferences_default_and_round_trip(client, auth):
         "discoveryKeywords": ["startup"],
         "maxYearsExperience": 3,
         "maxPostingAgeDays": 7,
+        "mustHave": ["TypeScript", "AWS"],
+        "niceToHave": ["Docker"],
+        "avoidKeywords": ["security clearance"],
+        "profile": "New grad with serverless AWS and React projects.",
+        "weights": {
+            "titleBoosts": [{"word": "junior", "points": 40}, {"word": "contract", "points": -20}],
+            "targetRole": 10, "mustHaveEach": 5, "mustHaveMax": 20, "niceToHaveEach": 1, "niceToHaveMax": 4,
+            "posted2Days": 8, "posted4Days": 4, "watchlist": 3, "levelOpen": 30, "levelClosed": 15, "older60Days": 12, "older120Days": 25,
+        },
         "watchlist": [{"name": "Stripe", "ats": "greenhouse", "boardToken": "stripe"}],
         "notes": "Prefer smaller teams",
+        "outreachAuto": False, "outreachMinScore": 80, "outreachStyle": "Plain and warm.", "signature": "Best,\nPat",
+        "broadTitles": False, "boardShare": 70, "alertShare": 20, "perCompany": 2, "levelCheck": False,
     }
     assert client.put("/api/preferences", json=prefs, headers=auth()).status_code == 200
     saved = client.get("/api/preferences", headers=auth()).json()
     assert saved == prefs
 
 
+def test_new_preference_fields_default_sensibly(client, auth):
+    saved = client.get("/api/preferences", headers=auth()).json()
+    assert saved["mustHave"] == [] and saved["avoidKeywords"] == [] and saved["profile"] == ""
+    boosts = {b["word"]: b["points"] for b in saved["weights"]["titleBoosts"]}
+    assert boosts["junior"] == 30 and boosts["entry level"] == 30 and saved["weights"]["mustHaveMax"] == 24
+    assert saved["levelCheck"] is True and saved["weights"]["levelOpen"] == 25 and saved["weights"]["levelClosed"] == 25
+    assert saved["weights"]["older60Days"] == 10 and saved["weights"]["older120Days"] == 20
+    # preferences saved before these fields existed still load
+    store.put_preferences("me", store.get_preferences("me"))
+    old = {"targetRoles": ["Engineer"]}
+    assert client.put("/api/preferences", json=old, headers=auth()).status_code == 200
+
+
 def test_preferences_validation(client, auth):
+    assert client.put("/api/preferences", json={"weights": {"mustHaveEach": 500}}, headers=auth()).status_code == 422
+    bad = {"weights": {"titleBoosts": [{"word": "junior", "points": 1000}]}}
+    assert client.put("/api/preferences", json=bad, headers=auth()).status_code == 422
     assert client.put("/api/preferences", json={"remotePreference": "sometimes"}, headers=auth()).status_code == 422
     assert client.put("/api/preferences", json={"minSalary": -5}, headers=auth()).status_code == 422
+
+
+def test_saved_preferences_without_an_alert_share_still_load_and_the_shares_never_pass_100():
+    from app.models import Preferences
+    old = Preferences.model_validate({"boardShare": 90})          # saved before alertShare existed
+    assert old.boardShare == 90 and old.alertShare == 10
+    assert Preferences().boardShare == 50 and Preferences().alertShare == 25

@@ -122,6 +122,13 @@
     "bedrockModelId": "us.anthropic.claude-sonnet-4-6",
     "scoutHourUtc": 12,
     "apiReservedConcurrency": null,
-    "mcpReservedConcurrency": null
+    "mcpReservedConcurrency": null,
+    "scoutEnabled": false,
+    "scoutMaxScored": 30,
+    "discoveryQueriesPerRun": 8,
+    "classifierModelId": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "classifierInputUsdPerMTok": 1.1,
+    "classifierOutputUsdPerMTok": 5.5,
+    "classifierMaxPerRun": 200
   }
 }

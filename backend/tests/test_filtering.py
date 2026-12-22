@@ -1,6 +1,7 @@
 from app.models import Preferences
+from jobs import filtering
 from jobs.ats import Job
-from jobs.filtering import has_avoided_word, is_candidate, location_ok, title_matches
+from jobs.filtering import has_avoided_word, is_candidate, location_ok, reject_reason, title_matches
 
 
 def job(title="Software Engineer", location="New York, NY", workplace=""):
@@ -34,15 +35,39 @@ def test_avoid_words_match_whole_words_only():
 def test_location_matches_city_and_aliases():
     prefs = Preferences(locations=["New York, NY"])
     assert location_ok(job(location="New York, NY (HQ)"), prefs)
+    assert location_ok(job(location="NYC"), prefs)
+    assert location_ok(job(location="Brooklyn, NY"), prefs)
+    assert location_ok(job(location="San Francisco; New York City"), prefs)
     assert not location_ok(job(location="Dublin"), prefs)
+    assert not location_ok(job(location="Buffalo, NY"), prefs)
+    assert not location_ok(job(location="New Yorker Street, Austin"), prefs)
     assert location_ok(job(location="NYC Office"), Preferences(locations=["NYC"]))
+    assert location_ok(job(location="Manhattan"), Preferences(locations=["NYC"]))
 
 
-def test_remote_and_unknown_locations_pass():
-    prefs = Preferences(locations=["New York, NY"])
+def test_remote_roles_are_dropped_unless_you_want_remote():
+    only_ny = Preferences(locations=["New York, NY"])
+    assert not location_ok(job(location="Remote - US"), only_ny)
+    assert not location_ok(job(location="Berlin", workplace="remote"), only_ny)
+    assert not location_ok(job(location="Remote - US"), Preferences(locations=["New York, NY", "Remote (US)"], remotePreference="onsite"))
+    assert location_ok(job(location="Remote - New York"), only_ny)  # remote, but based where you want to be
+
+
+def test_remote_us_passes_when_you_list_remote_but_other_countries_do_not():
+    prefs = Preferences(locations=["New York, NY", "Remote (US)"])
     assert location_ok(job(location="Remote - US"), prefs)
-    assert location_ok(job(location="Berlin", workplace="remote"), prefs)
-    assert location_ok(job(location=""), prefs)
+    assert location_ok(job(location="Remote"), prefs)
+    assert location_ok(job(location="Anywhere", workplace="remote"), prefs)
+    assert location_ok(job(location="Remote, US or Canada"), prefs)
+    assert not location_ok(job(location="Remote - Canada"), prefs)
+    assert not location_ok(job(location="Remote, EMEA"), prefs)
+    assert not location_ok(job(location="London", workplace="remote"), prefs)
+
+
+def test_unknown_location_and_no_locations_listed_pass():
+    assert location_ok(job(location=""), Preferences(locations=["New York, NY"]))
+    assert location_ok(job(location="Dublin"), Preferences())
+    assert location_ok(job(location="Remote - Canada"), Preferences())
 
 
 def test_remote_only_preference_drops_office_roles():
@@ -50,6 +75,7 @@ def test_remote_only_preference_drops_office_roles():
     assert not location_ok(job(workplace="hybrid"), prefs)
     assert not location_ok(job(workplace="onsite"), prefs)
     assert location_ok(job(workplace="remote", location="Anywhere"), prefs)
+    assert not location_ok(job(workplace="remote", location="Remote - India"), prefs)
 
 
 def test_is_candidate_combines_all_filters():
@@ -60,11 +86,11 @@ def test_is_candidate_combines_all_filters():
     assert not is_candidate(job(location="Dublin"), prefs)
 
 
-# ----------------------------------------------------- years and prioritising
+# ------------------------------------------------------------- years required
 
 import pytest
 
-from jobs.filtering import early_career_title, prioritize, required_years
+from jobs.filtering import required_years
 
 
 @pytest.mark.parametrize(
@@ -85,35 +111,9 @@ def test_required_years(text, expected):
     assert required_years(text) == expected
 
 
-def test_early_career_titles():
-    assert early_career_title("Software Engineer, New Grad")
-    assert early_career_title("Junior Backend Developer")
-    assert early_career_title("Software Engineer I")
-    assert not early_career_title("Software Engineer II")
-    assert not early_career_title("Software Engineer")
-
-
 def mk(key, company_key, title="Software Engineer", posted="2026-12-01", source="watchlist"):
     return Job(key=key, company="C", title=title, url="https://x.test", ats="greenhouse",
                posted_at=posted, source=source, company_key=company_key)
-
-
-def test_prioritize_round_robins_companies_and_mixes_sources():
-    jobs = [mk(f"a{i}", "gh:a", posted=f"2026-12-0{9 - i}") for i in range(5)]
-    jobs += [mk("b0", "gh:b"), mk("b1", "gh:b")]
-    jobs += [mk(f"d{i}", f"gh:d{i}", source="discovered") for i in range(4)]
-    order = [j.key for j in prioritize(jobs, Preferences())]
-    # watchlist company a cannot take every slot before b gets one
-    assert order.index("b0") < order.index("a2")
-    # 3 watchlist then 2 discovered, repeating
-    assert [j.source for j in prioritize(jobs, Preferences())][:5] == ["watchlist"] * 3 + ["discovered"] * 2
-    assert sorted(order) == sorted(j.key for j in jobs)
-
-
-def test_prioritize_puts_entry_level_first_only_when_years_are_limited():
-    jobs = [mk("new", "gh:a", "Software Engineer", "2026-12-10"), mk("grad", "gh:a", "Software Engineer, New Grad", "2026-12-01")]
-    assert [j.key for j in prioritize(jobs, Preferences())] == ["new", "grad"]
-    assert [j.key for j in prioritize(jobs, Preferences(maxYearsExperience=2))] == ["grad", "new"]
 
 
 # ------------------------------------------------------------------ recency
@@ -142,18 +142,83 @@ def test_timezone_naive_dates_are_treated_as_utc():
     assert not is_candidate(dated("a", "2026-12-01T00:00:00"), prefs, NOW)
 
 
-def test_recent_roles_beat_older_ones_across_companies():
-    jobs = [
-        dated("old_a", "2026-12-12T10:00:00Z", "gh:a"),
-        dated("new_b", "2026-12-18T08:00:00Z", "gh:b"),
-        dated("mid_c", "2026-12-15T10:00:00Z", "gh:c"),
-        dated("new_a", "2026-12-17T20:00:00Z", "gh:a"),
-    ]
-    order = [j.key for j in prioritize(jobs, Preferences(), now=NOW)]
-    assert order == ["new_b", "new_a", "mid_c", "old_a"]
+# ------------------------------------------------------------- broad titles and the funnel
+
+def test_broad_titles_keep_software_work_that_is_not_worded_like_a_target_role():
+    prefs = Preferences(targetRoles=["Software Engineer"], locations=["New York, NY"])
+    assert is_candidate(job(title="Member of Technical Staff"), prefs)
+    assert is_candidate(job(title="Developer, Platform"), prefs)
+    assert is_candidate(job(title="Forward Deployed Engineer"), prefs)
+    assert not is_candidate(job(title="Mechanical Engineer"), prefs)
+    assert not is_candidate(job(title="Sales Engineer"), prefs)
+    assert not is_candidate(job(title="Product Designer"), prefs)
+    strict = Preferences(targetRoles=["Software Engineer"], locations=["New York, NY"], broadTitles=False)
+    assert not is_candidate(job(title="Member of Technical Staff"), strict)
 
 
-def test_undated_roles_sit_in_the_middle():
-    jobs = [dated("fresh", "2026-12-18T00:00:00Z", "gh:a"), dated("undated", "", "gh:b"),
-            dated("stale", "2026-12-10T00:00:00Z", "gh:c")]
-    assert [j.key for j in prioritize(jobs, Preferences(), now=NOW)] == ["fresh", "undated", "stale"]
+def test_reject_reason_names_the_first_filter_that_drops_a_role():
+    prefs = Preferences(targetRoles=["Software Engineer"], locations=["New York, NY"], avoidTitleWords=["senior"],
+                        broadTitles=False)
+    assert reject_reason(job(), prefs) is None
+    assert reject_reason(job(location="Dublin"), prefs) == "location"
+    assert reject_reason(job(title="Designer"), prefs) == "title"
+    assert reject_reason(job(title="Senior Software Engineer"), prefs) == "avoid"
+    assert reject_reason(job(location="Dublin", title="Designer"), prefs) == "location"  # location is checked first
+    aged = Preferences(targetRoles=["Software Engineer"], locations=["New York, NY"], maxPostingAgeDays=7, avoidTitleWords=["senior"])
+    old = Job(key="k", company="A", title="Designer", url="https://x.test", ats="greenhouse", location="New York, NY", posted_at="2020-01-01T00:00:00Z")
+    assert reject_reason(old, aged) == "title"     # age is checked last, so it only counts roles that otherwise fit
+    old.title = "Software Engineer"
+    assert reject_reason(old, aged) == "age"
+
+
+# ------------------------------------------------------------ age is a cutoff only for roles that are not early-career
+
+def test_early_career_titles_are_never_too_old_but_other_roles_are():
+    from datetime import datetime, timedelta, timezone
+
+    from jobs import ats
+
+    now = datetime(2026, 12, 21, tzinfo=timezone.utc)
+    prefs = Preferences(maxPostingAgeDays=365)
+
+    def old(title, days):
+        return ats.Job(key=title, company="A", title=title, url="https://b.example/1", ats="greenhouse",
+                       posted_at=(now - timedelta(days=days)).isoformat())
+
+    assert filtering.fresh_enough(old("Backend Engineer", 364), prefs, now)
+    assert not filtering.fresh_enough(old("Backend Engineer", 400), prefs, now)
+    assert filtering.fresh_enough(old("Forward Deployed Software Engineer, New Grad", 556), prefs, now)
+    assert filtering.fresh_enough(old("Software Engineer, Early Career", 900), prefs, now)
+
+
+# ------------------------------------------------------------ title coverage
+
+def test_member_of_technical_staff_is_not_a_senior_title():
+    avoid = ["senior", "staff", "principal"]
+    for title in ("Member of Technical Staff, Platform", "Member of Technical Staff - Systems", "Members of Technical Staff (Research)", "Technical Staff, Inference"):
+        assert not filtering.has_avoided_word(title, avoid), title
+        assert filtering.engineering_title(title), title
+    for title in ("Staff Software Engineer", "Staff+ Software Engineer, Backend", "Senior Member of Technical Staff", "Staff Engineer, ML Platform"):
+        assert filtering.has_avoided_word(title, avoid), title
+
+
+def test_roles_that_are_not_software_work_are_left_out_of_the_broad_title_match():
+    for title in ("Executive Assistant, Engineering & Product", "Customer Engineer", "Solutions Engineer, Enterprise", "Developer Advocate",
+                  "Technical Writer, Engineering", "Developer Relations Engineer"):
+        assert not filtering.engineering_title(title), title
+    for title in ("Software Engineer, Customer Platform", "SDET", "Member of Technical Staff", "Applied AI Engineer", "Forward Deployed Engineer"):
+        assert filtering.engineering_title(title) or filtering.title_matches(title, ["Software Engineer"]), title
+
+
+def test_ny_alone_in_a_list_of_offices_means_new_york_city():
+    prefs = Preferences(locations=["New York, NY"], remotePreference="onsite")
+
+    def place(text):
+        from jobs import ats
+
+        return filtering.location_ok(ats.Job(key=text, company="A", title="Engineer", url="https://b.example/1", ats="greenhouse", location=text), prefs)
+
+    for text in ("SEA, SF, NY, Toronto", "US-SF, US-NY, US-Remote", "NY", "SF, NY", "New York, NY"):
+        assert place(text), text
+    for text in ("Buffalo, NY", "Buffalo, NY; Rochester, NY", "Remote - NY", "Albany, NY", "Austin, TX"):
+        assert not place(text), text

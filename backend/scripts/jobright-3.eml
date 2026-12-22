@@ -1,0 +1,1134 @@
+Delivered-To: dylan.tyberg@gmail.com
+Received: by 2002:a05:7108:8d81:b0:688:23df:e3fe with SMTP id qs1csp788461gdb;
+        Thu, 17 Dec 2026 08:47:52 -0800 (PST)
+X-Received: by 2002:a05:6a21:8209:b0:428:5c89:aff8 with SMTP id adf61e73a8af0-429e9589659mr2379282637.39.1797526072625;
+        Thu, 17 Dec 2026 08:47:52 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1797526072; cv=none;
+        d=google.com; s=arc-20260327;
+        b=YFVnrr9PwBk+Eq50o4xggWV2fXqrVWf5MjM+blprTIHZ+bzQEnatxM3drMqR2JG8oV
+         0louf2VHErgCh+0/h9COkwSix89qtS79U6UVFxqXzbgFgZEUWMbOMEjpkTGqCx7skXEG
+         EPeMegXDdXNRCTtsqdsstE8+NlSdZnbGWU94pCydE3VJ8K5IRCnwb8G+1bpeFE3PTFom
+         6wD2LFx21PoGFAq0CcSTQlOFVvVYtyW+pwXOb94P7UtMRW/D+rnpay5inKYHS2UZYzdx
+         Skoa15ajUt0x+uK/aSqsOfN8bfXe626ZHzKGBRrKQ+QiQ++jXatWglUbiyFQLqdnQnXD
+         0MPQ==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=feedback-id:list-unsubscribe-post:list-unsubscribe:message-id
+         :content-transfer-encoding:mime-version:subject:to:from:date
+         :dkim-signature:dkim-signature;
+        bh=C6/5fJvNWkvle/1lz1CvX+adhVsbS7awcmzX15zDg0w=;
+        fh=nUMQkT3uMiIyZxu6iLuTfKkWMWMeMOmrOqZCFXmpeFA=;
+        b=SNRK1ZHwUM8AhsyF4VJZR8Sj08+UNfh7Wp++SyLUz9hiG1CkxN3khBWf3g4REZXTvi
+         V6sdxmLeQV4XBQutuT9uKacjhGVNaN1c8wJ/qiKw6eFCjM0YkRgqATsb/63oc1bwUrEC
+         uFUNQ5tOjS+nXLV+rFdeHEpXvCTnUxA2BcqhxXaLHwb7tic6i/ZBjE1mQQxFkWQyRBb8
+         1B99rnm/hRT3UckBoXgKH5LM6m4ORRO9Fn1yn7nP2A1w/1mg/7hMvzLWgTJA/plPaODY
+         FQkBN4U2k+uN3xu1fu8+lzgMh4ghpgs3uiHJOC5fTVW0Ud/BTHe+Ym9O6gGoLbxa4Xc6
+         p8sQ==;
+        dara=google.com
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@jobright.ai header.s=zrgdzeh73qexckkaqzxzyec3za3jwdol header.b=UZOlPacR;
+       dkim=pass header.i=@amazonses.com header.s=hsbnp7p3ensaochzwyq5wwmceodymuwv header.b=QCtEvUG2;
+       spf=pass (google.com: domain of 010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000@msg.jobright.ai designates 54.240.27.59 as permitted sender) smtp.mailfrom=010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000@msg.jobright.ai;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=jobright.ai
+Return-Path: <010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000@msg.jobright.ai>
+Received: from a27-59.smtp-out.us-west-2.amazonses.com (a27-59.smtp-out.us-west-2.amazonses.com. [54.240.27.59])
+        by mx.google.com with ESMTPS id 41be03b00d2f7-ce3db09f08fsi9984417a12.173.2026.12.17.08.47.52
+        for <dylan.tyberg@gmail.com>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 17 Dec 2026 08:47:52 -0800 (PST)
+Received-SPF: pass (google.com: domain of 010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000@msg.jobright.ai designates 54.240.27.59 as permitted sender) client-ip=54.240.27.59;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@jobright.ai header.s=zrgdzeh73qexckkaqzxzyec3za3jwdol header.b=UZOlPacR;
+       dkim=pass header.i=@amazonses.com header.s=hsbnp7p3ensaochzwyq5wwmceodymuwv header.b=QCtEvUG2;
+       spf=pass (google.com: domain of 010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000@msg.jobright.ai designates 54.240.27.59 as permitted sender) smtp.mailfrom=010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000@msg.jobright.ai;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=jobright.ai
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/simple;
+	s=zrgdzeh73qexckkaqzxzyec3za3jwdol; d=jobright.ai; t=1797526072;
+	h=Date:From:To:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:Message-ID:List-Unsubscribe:List-Unsubscribe-Post;
+	bh=Zmm4IfDahtJao8/jrW42qZ4pybM7KW+lxwIq0iwFZA8=;
+	b=UZOlPacRjLzLn+rAH6EOpBJSl8fFAeJQpe00yFsF0i7RAYs7n5DJVMdI2TaEPEyL
+	9vRSEPzDUyyBMldJxHurgYng+RR5GVu+laGubpZjPTSpZBPDdIwDIhTx/WwqQBCt242
+	K1IsvN2krW/G++5NGgFCNbHIUqGvF8aulMY9VhZUklUpTYtdcb9xZRPR7ye3AISGA6F
+	W8fil6AhSwVCLHVieUEffW4tZegOtpB26/eIEHvfllTcCAvYGXaihieg6WFo1skNvka
+	bprgV9JdqyoIfdCs7pN52OrAUjPhSjpFicL0ZAxTWJulrhLTkN78T0VD7nZaTFRIM9n
+	8k+YTeALWA==
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/simple;
+	s=hsbnp7p3ensaochzwyq5wwmceodymuwv; d=amazonses.com; t=1797526072;
+	h=Date:From:To:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:Message-ID:List-Unsubscribe:List-Unsubscribe-Post:Feedback-ID;
+	bh=Zmm4IfDahtJao8/jrW42qZ4pybM7KW+lxwIq0iwFZA8=;
+	b=QCtEvUG2b3F0ObdOaslZ119PEcL1g3IRqj6ZySc6M1szvygRWaGErhjGBFVrLN8Q
+	oTR837SWysi6G1SM6ZmeGMv9Vgz7ZJR3CRWRq8NaNeDnBXE3LruO04V8guQ7oUjB/ln
+	qGQzIUmRp+ohOH/yXWg7JIDI7y3WrzOml8enegFk=
+Date: Thu, 17 Dec 2026 16:47:52 +0000
+From: Jobright Job Alert <noreply@jobright.ai>
+To: dylan.tyberg@gmail.com
+Subject: =?UTF-8?Q?Your_job_matches_for_=E2=80=9CFull_Stack_Software_Develo?=
+ =?UTF-8?Q?per=E2=80=9D_=E2=80=94_curated_for_you_f?=
+ =?UTF-8?Q?rom_Jobright_-_12/17/2026?=
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+Message-ID: <010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000@us-west-2.amazonses.com>
+List-Unsubscribe: <mailto:unsubscribe-010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000@us-west-2.amazonses.com?subject=https://o.us-west-2.user-subscription.com/oc/a6b0edf8-c4a4-458b-9614-d14e91feefa1/2e4d55fa-3f39-45df-80db-7a51cdf244ed/010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000>, <https://o.us-west-2.user-subscription.com/oc/a6b0edf8-c4a4-458b-9614-d14e91feefa1/2e4d55fa-3f39-45df-80db-7a51cdf244ed/010101a284e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+Feedback-ID: ::1.us-west-2.4C39RMpGyq0ZwbCdBQ82E+pKNMldtYA3haz0+lbG2Hk=:AmazonSES
+X-SES-Outgoing: 2026.12.17-54.240.27.59
+
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xht=
+ml1/DTD/xhtml1-transitional.dtd">
+<html dir=3D"ltr" lang=3D"en">
+
+<head>
+  <meta content=3D"text/html; charset=3DUTF-8" http-equiv=3D"Content-Type" =
+/>
+  <meta name=3D"x-apple-disable-message-reformatting" />
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400;
+      mso-font-alt: 'Helvetica';
+      src: url(https://fonts.gstatic.com/s/inter/v13/UcC73FwrK3iLTeHuS_fvQt=
+MwCp50KnMa1ZL7W0Q5nw.woff2) format('woff2');
+    }* {
+      font-family: 'Inter', Helvetica;
+    }</style>
+  <style>
+    @media (min-width: 1080px) {
+      .container {
+        padding: 48px !important;
+        border: 12px solid #00F0A0 !important;
+        border-radius: 32px !important;
+      }#header-section {
+        width: 600px !important;
+        margin-bottom: 24px !important;
+      }#header-logo {
+        width: 128px !important;
+        height: 32px !important;
+      }#paragraph {
+        font-size: 20px !important;
+        line-height: 24px !important;
+        font-weight: 500 !important;
+      }#job-section {
+        width: 600px !important;
+      }#job-container {
+        padding: 16px !important;
+        width: 568px !important;
+      }#job-icon-column {
+        width: 48px !important;
+      }#job-icon {
+        width: 48px !important;
+        height: 48px !important;
+      }#job-icon-img {
+        width: 48px !important;
+        height: 48px !important;
+      }#job-company-name {
+        font-size: 13px !important;
+        line-height: 16px !important;
+      }#job-company-categories {
+        margin-top: 4px !important;
+        font-size: 13px !important;
+        line-height: 16px !important;
+      }#job-company-categories {
+        max-width: 400px !important;
+      }#job-match-percentage {
+        font-size: 22px !important;
+        line-height: 44px !important;
+        height: 44px !important;
+        border-radius: 8px !important;
+        width: 72px !important;
+      }#job-title {
+        font-size: 20px !important;
+        line-height: 24px !important;
+        width: 568px !important;
+      }#job-tag {
+        font-size: 13px !important;
+        line-height: 16px !important;
+      }#job-time-posted,
+      #job-be-an-early-applicant {
+        font-size: 13px !important;
+        line-height: 16px !important;
+      }#apply-now-button {
+        width: 120px !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+      }#view-more-button {
+        height: 54px !important;
+        line-height: 54px !important;
+        border-radius: 26px !important;
+        font-size: 18px !important;
+      }#more-great-matches-text {
+        font-size: 20px !important;
+        line-height: 32px !important;
+      }#footer-section {
+        width: 600px !important;
+        padding: 32px 0px !important;
+      }#footer-text,
+      #footer-text-bold {
+        font-size: 16px !important;
+        line-height: 24px !important;
+      }#footer-text-bold {
+        font-weight: 700 !important;
+      }#footer-logo {
+        width: 128px !important;
+        height: 32px !important;
+      }#autofill-icon {
+        padding: 12px 22px !important;
+      }#autofill-text-strong {
+        font-size: 13px !important;
+        line-height: 20px !important;
+      }#autofill-text-pc {
+        font-size: 13px !important;
+        line-height: 16px !important;
+        display: block !important;
+      }#autofill-text-mobile {
+        display: none !important;
+      }#install-button {
+        padding: 0 12px !important;
+        height: 28px !important;
+        line-height: 28px !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+      }}@media (max-width: 1079px) {
+      .container {
+        padding: 12px !important;
+        width: 100% !important;
+      }}@media (max-width: 1078px) and (min-width: 640px) {
+      #job-company-categories {
+        max-width: 380px !important;
+      }}@media (max-width: 639px) and (min-width: 400px) {
+      #job-company-categories {
+        max-width: 210px !important;
+      }}@media (max-width: 399px) and (min-width: 375px) {
+      #job-company-categories {
+        max-width: 160px !important;
+      }}</style>
+</head>
+
+<body style=3D"background-color:#FFF;font-family:Inter, Helvetica, sans-ser=
+if, -apple-system, Roboto;margin:0;padding:0">
+<img alt=3D"" src=3D"https://l7l8jwcn.r.us-west-2.awstrack.me/I0/010101a284=
+e72b01-6163ebd3-6db8-4839-9437-5f0b349935e2-000000/a46Y6qSmUW-wbbPYBp90Shfk=
+l9E=3D474" style=3D"display: none; width: 1px; height: 1px;">
+<table align=3D"center" width=3D"100%" class=3D"container" border=3D"0" cel=
+lPadding=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"max-width:6=
+40px;padding:12px;width:100%;background-color:#FFF;margin:0 auto"> <tbody> =
+<tr style=3D"width:100%"> <td> <table align=3D"center" width=3D"100%" borde=
+r=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation" id=3D"hea=
+der-section" style=3D"margin-bottom:24px"> <tbody> <tr> <td><img id=3D"head=
+er-logo" alt=3D"" src=3D"https://static.jobright.ai/img/logo/logo_mail.png"=
+ style=3D"display:block;outline:none;border:none;text-decoration:none;width=
+:112px;height:28px" /></td> </tr> </tbody> </table> <table align=3D"center"=
+ width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"pr=
+esentation" id=3D"header-section" style=3D"margin-bottom:16px"> <tbody> <tr=
+> <td> <p id=3D"paragraph" style=3D"font-size:14px;line-height:20px;color:#=
+000;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-st=
+yle:normal;font-weight:400;margin:0;margin-bottom:16px;margin-top:0;margin-=
+left:0;margin-right:0"> Explore this today&#x27;s top matches, curated to a=
+lign with your preferences, experiences, and skill sets.</p> </td> </tr> </=
+tbody> </table><a href=3D"https://jobright.ai/jobs/info/6b23dc48155d4348d2e=
+2a600?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert_=
+_1797526072045_4111&amp;utm_medium=3Demail" style=3D"color:rgba(0,0,0,1);te=
+xt-decoration-line:none;text-decoration:none" target=3D"_blank"> <table ali=
+gn=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"=
+0" role=3D"presentation" id=3D"job-section" style=3D"border:1px solid #F2F3=
+F4;border-radius:16px;margin-top:8px"> <tbody> <tr> <td> <table align=3D"ce=
+nter" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=
+=3D"presentation" id=3D"job-container" style=3D"padding:12px"> <tbody> <tr>=
+ <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0"=
+ cellSpacing=3D"0" role=3D"presentation" style=3D"margin-bottom:8px"> <tbod=
+y> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPaddin=
+g=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%=
+"> <tr style=3D"width:100%"> <td> <table align=3D"center" width=3D"100%" bo=
+rder=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbod=
+y style=3D"width:100%"> <tr style=3D"width:100%"> <td align=3D"left" id=3D"=
+job-icon-column" style=3D"width:32px"> <div id=3D"job-icon" style=3D"width:=
+32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);border-radius:6px"> <=
+img src=3D"https://media.licdn.com/dms/image/v2/D4E0BAQFZH4svu5BTZA/company=
+-logo_100_100/B4EZk_EfNgHgAU-/0/1757699778309/cognizant_logo?e=3D2147483647=
+&v=3Dbeta&t=3DpEIgD9-D_EFoL3rsreK0H2EZEcsXWdZSN64-dV7VrSU" id=3D"job-icon-i=
+mg" style=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);bo=
+rder-radius:6px" alt=3D"Jobright.ai Job Icon" /></div> </td> <td width=3D"8=
+px"></td> <td align=3D"left"> <p id=3D"job-company-name" style=3D"font-size=
+:11px;line-height:16px;color:#000;font-family:Inter, -apple-system, Roboto,=
+ Helvetica, sans-serif;font-weight:600;margin:0;padding:0;margin-bottom:0;m=
+argin-top:0;margin-left:0;margin-right:0"> Cognizant</p> <p id=3D"job-compa=
+ny-categories" style=3D"font-size:11px;line-height:16px;color:rgba(0, 0, 0,=
+ 0.40);font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font=
+-style:normal;font-weight:400;margin:0;max-width:160px;white-space:nowrap;o=
+verflow:hidden;text-overflow:ellipsis;height:16px;margin-top:0;margin-botto=
+m:0;margin-left:0;margin-right:0"> Software =C2=B7 Public Company </p> </td=
+> </tr> </tbody> </table> </td> <td align=3D"right" width=3D"48px"> <p id=
+=3D"job-match-percentage" style=3D"font-size:14px;line-height:32px;font-fam=
+ily:Titillium Web, -apple-system, Roboto, Helvetica, sans-serif;font-weight=
+:700;color:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48px;height:=
+32px;border-radius:6px;background:#00F0A033;margin-top:0;margin-right:auto;=
+margin-bottom:0;margin-left:auto"> <span>85%</span></p> </td> </tr> </tbody=
+> </table> </td> </tr> </tbody> </table> <p id=3D"job-title" style=3D"font-=
+size:16px;line-height:20px;margin:0;padding:0;margin-bottom:8px;font-family=
+:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;color:=
+rgba(0,0,0,1);margin-top:0;margin-left:0;margin-right:0"> <a href=3D"https:=
+//jobright.ai/jobs/info/6b23dc48155d4348d2e2a600?utm_source=3D1025&amp;imp_=
+id=3D3733311622262894892__digest_job_alert__1797526072045_4111&amp;utm_medi=
+um=3Demail" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;text-dec=
+oration:none" target=3D"_blank">Full Stack Software Developer</a></p> <tabl=
+e align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacin=
+g=3D"0" role=3D"presentation"> <tbody> <tr> <td><p id=3D"job-tag" style=3D"=
+font-size:12px;line-height:16px;font-family:Inter, -apple-system, Roboto, H=
+elvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;bo=
+rder-radius:6px;background-color:#F2F3F4;display:inline-block;margin:0 4px =
+4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0"> $65K/=
+yr - $65K/yr</p><p id=3D"job-tag" style=3D"font-size:12px;line-height:16px;=
+font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight=
+:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px;background-color=
+:#F2F3F4;display:inline-block;margin:0 4px 4px 0;margin-top:0;margin-right:=
+4px;margin-bottom:4px;margin-left:0"> New York, NY</p><p id=3D"job-tag" sty=
+le=3D"font-size:12px;line-height:16px;font-family:Inter, -apple-system, Rob=
+oto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px =
+8px;border-radius:6px;background-color:#F2F3F4;display:inline-block;margin:=
+0 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0">=
+ 10+ referrals</p></td> </tr> </tbody> </table> </td> </tr> </tbody> </tabl=
+e> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" ce=
+llSpacing=3D"0" role=3D"presentation" style=3D"padding:4px 12px 12px 12px">=
+ <tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cell=
+Padding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody> <tr> <td> <t=
+able align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpa=
+cing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"> <tr style=3D=
+"width:100%"><td> <p style=3D"font-size:14px;line-height:24px;margin:0;marg=
+in-top:0;margin-bottom:0;margin-left:0;margin-right:0"> <span style=3D"font=
+-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:400=
+;font-size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-time-posted=
+">1 hour ago =C2=B7 </span><span style=3D"font-family:Inter, -apple-system,=
+ Roboto, Helvetica, sans-serif;font-weight:600;font-size:11px;color:rgba(0,=
+0,0,1);line-height:16px" id=3D"job-be-an-early-applicant">Be an early appli=
+cant</span></p> </td><td align=3D"right"><a id=3D"apply-now-button" href=3D=
+"https://jobright.ai/jobs/info/6b23dc48155d4348d2e2a600?utm_source=3D1025&a=
+mp;imp_id=3D3733311622262894892__digest_job_alert__1797526072045_4111&amp;u=
+tm_medium=3Demail" style=3D"line-height:30px;text-decoration:none;display:i=
+nline-block;max-width:100%;mso-padding-alt:0px;background-color:#00F0A0;wid=
+th:96px;height:30px;border-radius:15px;text-align:center;font-family:Inter,=
+ -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;font-size:13p=
+x;color:#000" target=3D"_blank"><span><!--[if mso]><i style=3D"mso-font-wid=
+th:0%;mso-text-raise:0" hidden></i><![endif]--></span><span style=3D"max-wi=
+dth:100%;display:inline-block;line-height:120%;mso-padding-alt:0px">APPLY N=
+OW</span><span><!--[if mso]><i style=3D"mso-font-width:0%" hidden>&#8203;</=
+i><![endif]--></span></a> </td> </tr> </tbody> </table> </td> </tr> </tbody=
+> </table> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> </a>=
+<a href=3D"https://jobright.ai/jobs/info/6a70e264cb96192a368463f9?utm_sourc=
+e=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert__1797526072045_=
+4111&amp;utm_medium=3Demail" style=3D"color:rgba(0,0,0,1);text-decoration-l=
+ine:none;text-decoration:none" target=3D"_blank"> <table align=3D"center" w=
+idth=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"pres=
+entation" id=3D"job-section" style=3D"border:1px solid #F2F3F4;border-radiu=
+s:16px;margin-top:8px"> <tbody> <tr> <td> <table align=3D"center" width=3D"=
+100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation=
+" id=3D"job-container" style=3D"padding:12px"> <tbody> <tr> <td> <table ali=
+gn=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"=
+0" role=3D"presentation" style=3D"margin-bottom:8px"> <tbody> <tr> <td> <ta=
+ble align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpac=
+ing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"> <tr style=3D"=
+width:100%"> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellP=
+adding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"width=
+:100%"> <tr style=3D"width:100%"> <td align=3D"left" id=3D"job-icon-column"=
+ style=3D"width:32px"> <div id=3D"job-icon" style=3D"width:32px;height:32px=
+;border:1px solid rgba(0, 0, 0, 0.04);border-radius:6px"> <img src=3D"https=
+://media.licdn.com/dms/image/v2/D4E0BAQEeNygd37Ceiw/company-logo_100_100/B4=
+EaD.TIyNIIAI-/0/1790972825001/chicago_trading_company_logo?e=3D2147483647&v=
+=3Dbeta&t=3DlDgJAMthOWfQ1eJIOHzwh2XpR4k2KId7vhhRqN2bz7Y" id=3D"job-icon-img=
+" style=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);bord=
+er-radius:6px" alt=3D"Jobright.ai Job Icon" /></div> </td> <td width=3D"8px=
+"></td> <td align=3D"left"> <p id=3D"job-company-name" style=3D"font-size:1=
+1px;line-height:16px;color:#000;font-family:Inter, -apple-system, Roboto, H=
+elvetica, sans-serif;font-weight:600;margin:0;padding:0;margin-bottom:0;mar=
+gin-top:0;margin-left:0;margin-right:0"> Chicago Trading Company</p> <p id=
+=3D"job-company-categories" style=3D"font-size:11px;line-height:16px;color:=
+rgba(0, 0, 0, 0.40);font-family:Inter, -apple-system, Roboto, Helvetica, sa=
+ns-serif;font-style:normal;font-weight:400;margin:0;max-width:160px;white-s=
+pace:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px;margin-top:0=
+;margin-bottom:0;margin-left:0;margin-right:0"> Finance =C2=B7 Late Stage <=
+/p> </td> </tr> </tbody> </table> </td> <td align=3D"right" width=3D"48px">=
+ <p id=3D"job-match-percentage" style=3D"font-size:14px;line-height:32px;fo=
+nt-family:Titillium Web, -apple-system, Roboto, Helvetica, sans-serif;font-=
+weight:700;color:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48px;h=
+eight:32px;border-radius:6px;background:#00F0A033;margin-top:0;margin-right=
+:auto;margin-bottom:0;margin-left:auto"> <span>77%</span></p> </td> </tr> <=
+/tbody> </table> </td> </tr> </tbody> </table> <p id=3D"job-title" style=3D=
+"font-size:16px;line-height:20px;margin:0;padding:0;margin-bottom:8px;font-=
+family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;=
+color:rgba(0,0,0,1);margin-top:0;margin-left:0;margin-right:0"> <a href=3D"=
+https://jobright.ai/jobs/info/6a70e264cb96192a368463f9?utm_source=3D1025&am=
+p;imp_id=3D3733311622262894892__digest_job_alert__1797526072045_4111&amp;ut=
+m_medium=3Demail" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;te=
+xt-decoration:none" target=3D"_blank">Associate Engineer - 2027 Start</a></=
+p> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" ce=
+llSpacing=3D"0" role=3D"presentation"> <tbody> <tr> <td><p id=3D"job-tag" s=
+tyle=3D"font-size:12px;line-height:16px;font-family:Inter, -apple-system, R=
+oboto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4p=
+x 8px;border-radius:6px;background-color:#F2F3F4;display:inline-block;margi=
+n:0 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0=
+"> $200K/yr - $200K/yr</p><p id=3D"job-tag" style=3D"font-size:12px;line-he=
+ight:16px;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;f=
+ont-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px;backgr=
+ound-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;margin-top:0;mar=
+gin-right:4px;margin-bottom:4px;margin-left:0"> New York, NY</p><p id=3D"jo=
+b-tag" style=3D"font-size:12px;line-height:16px;font-family:Inter, -apple-s=
+ystem, Roboto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);pa=
+dding:4px 8px;border-radius:6px;background-color:#F2F3F4;display:inline-blo=
+ck;margin:0 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margi=
+n-left:0"> 7+ referrals</p></td> </tr> </tbody> </table> </td> </tr> </tbod=
+y> </table> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=
+=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"padding:4px 12px 12=
+px 12px"> <tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=
+=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody> <=
+tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D=
+"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"> <=
+tr style=3D"width:100%"><td> <p style=3D"font-size:14px;line-height:24px;ma=
+rgin:0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0"> <span st=
+yle=3D"font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font=
+-weight:400;font-size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-=
+time-posted">8 hours ago =C2=B7 </span><span style=3D"font-family:Inter, -a=
+pple-system, Roboto, Helvetica, sans-serif;font-weight:600;font-size:11px;c=
+olor:rgba(0,0,0,1);line-height:16px" id=3D"job-be-an-early-applicant">Be an=
+ early applicant</span></p> </td><td align=3D"right"><a id=3D"apply-now-but=
+ton" href=3D"https://jobright.ai/jobs/info/6a70e264cb96192a368463f9?utm_sou=
+rce=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert__179752607204=
+5_4111&amp;utm_medium=3Demail" style=3D"line-height:30px;text-decoration:no=
+ne;display:inline-block;max-width:100%;mso-padding-alt:0px;background-color=
+:#00F0A0;width:96px;height:30px;border-radius:15px;text-align:center;font-f=
+amily:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;f=
+ont-size:13px;color:#000" target=3D"_blank"><span><!--[if mso]><i style=3D"=
+mso-font-width:0%;mso-text-raise:0" hidden></i><![endif]--></span><span sty=
+le=3D"max-width:100%;display:inline-block;line-height:120%;mso-padding-alt:=
+0px">APPLY NOW</span><span><!--[if mso]><i style=3D"mso-font-width:0%" hidd=
+en>&#8203;</i><![endif]--></span></a> </td> </tr> </tbody> </table> </td> <=
+/tr> </tbody> </table> </td> </tr> </tbody> </table> </td> </tr> </tbody> <=
+/table> </a><a href=3D"https://jobright.ai/jobs/info/6b230bcfa6f00505d4e655=
+f3?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert__17=
+97526072045_4111&amp;utm_medium=3Demail" style=3D"color:rgba(0,0,0,1);text-=
+decoration-line:none;text-decoration:none" target=3D"_blank"> <table align=
+=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0"=
+ role=3D"presentation" id=3D"job-section" style=3D"border:1px solid #F2F3F4=
+;border-radius:16px;margin-top:8px"> <tbody> <tr> <td> <table align=3D"cent=
+er" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D=
+"presentation" id=3D"job-container" style=3D"padding:12px"> <tbody> <tr> <t=
+d> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" ce=
+llSpacing=3D"0" role=3D"presentation" style=3D"margin-bottom:8px"> <tbody> =
+<tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=
+=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"=
+> <tr style=3D"width:100%"> <td> <table align=3D"center" width=3D"100%" bor=
+der=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody=
+ style=3D"width:100%"> <tr style=3D"width:100%"> <td align=3D"left" id=3D"j=
+ob-icon-column" style=3D"width:32px"> <div id=3D"job-icon" style=3D"width:3=
+2px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);border-radius:6px"> <i=
+mg src=3D"https://media.licdn.com/dms/image/v2/D560BAQFn6XGTnE8w8A/company-=
+logo_100_100/B56ZzRdiAzHAAQ-/0/1773040705945/marcproptech_logo?e=3D21474836=
+47&v=3Dbeta&t=3DT88R3_2XFQiFCz8PuhauZjgBn7io0tC9TvZlNieMSWQ" id=3D"job-icon=
+-img" style=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);=
+border-radius:6px" alt=3D"Jobright.ai Job Icon" /></div> </td> <td width=3D=
+"8px"></td> <td align=3D"left"> <p id=3D"job-company-name" style=3D"font-si=
+ze:11px;line-height:16px;color:#000;font-family:Inter, -apple-system, Robot=
+o, Helvetica, sans-serif;font-weight:600;margin:0;padding:0;margin-bottom:0=
+;margin-top:0;margin-left:0;margin-right:0"> MARC</p> <p id=3D"job-company-=
+categories" style=3D"font-size:11px;line-height:16px;color:rgba(0, 0, 0, 0.=
+40);font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-st=
+yle:normal;font-weight:400;margin:0;max-width:160px;white-space:nowrap;over=
+flow:hidden;text-overflow:ellipsis;height:16px;margin-top:0;margin-bottom:0=
+;margin-left:0;margin-right:0"> Software =C2=B7 Early Stage </p> </td> </tr=
+> </tbody> </table> </td> <td align=3D"right" width=3D"48px"> <p id=3D"job-=
+match-percentage" style=3D"font-size:14px;line-height:32px;font-family:Titi=
+llium Web, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;col=
+or:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48px;height:32px;bor=
+der-radius:6px;background:#00F0A033;margin-top:0;margin-right:auto;margin-b=
+ottom:0;margin-left:auto"> <span>76%</span></p> </td> </tr> </tbody> </tabl=
+e> </td> </tr> </tbody> </table> <p id=3D"job-title" style=3D"font-size:16p=
+x;line-height:20px;margin:0;padding:0;margin-bottom:8px;font-family:Inter, =
+-apple-system, Roboto, Helvetica, sans-serif;font-weight:700;color:rgba(0,0=
+,0,1);margin-top:0;margin-left:0;margin-right:0"> <a href=3D"https://jobrig=
+ht.ai/jobs/info/6b230bcfa6f00505d4e655f3?utm_source=3D1025&amp;imp_id=3D373=
+3311622262894892__digest_job_alert__1797526072045_4111&amp;utm_medium=3Dema=
+il" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;text-decoration:=
+none" target=3D"_blank">Software Engineer</a></p> <table align=3D"center" w=
+idth=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"pres=
+entation"> <tbody> <tr> <td><p id=3D"job-tag" style=3D"font-size:12px;line-=
+height:16px;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif=
+;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px;back=
+ground-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;margin-top:0;m=
+argin-right:4px;margin-bottom:4px;margin-left:0"> $80K/yr - $150K/yr</p><p =
+id=3D"job-tag" style=3D"font-size:12px;line-height:16px;font-family:Inter, =
+-apple-system, Roboto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0=
+,0,1);padding:4px 8px;border-radius:6px;background-color:#F2F3F4;display:in=
+line-block;margin:0 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4=
+px;margin-left:0"> New York, NY</p></td> </tr> </tbody> </table> </td> </tr=
+> </tbody> </table> <table align=3D"center" width=3D"100%" border=3D"0" cel=
+lPadding=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"padding:4px=
+ 12px 12px 12px"> <tbody> <tr> <td> <table align=3D"center" width=3D"100%" =
+border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tb=
+ody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPadd=
+ing=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"width:10=
+0%"> <tr style=3D"width:100%"><td> <p style=3D"font-size:14px;line-height:2=
+4px;margin:0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0"> <s=
+pan style=3D"font-family:Inter, -apple-system, Roboto, Helvetica, sans-seri=
+f;font-weight:400;font-size:11px;color:rgba(0,0,0,1);line-height:16px" id=
+=3D"job-time-posted">18 hours ago =C2=B7 </span><span style=3D"font-family:=
+Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;font-si=
+ze:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-be-an-early-applica=
+nt">Be an early applicant</span></p> </td><td align=3D"right"><a id=3D"appl=
+y-now-button" href=3D"https://jobright.ai/jobs/info/6b230bcfa6f00505d4e655f=
+3?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert__179=
+7526072045_4111&amp;utm_medium=3Demail" style=3D"line-height:30px;text-deco=
+ration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;backgro=
+und-color:#00F0A0;width:96px;height:30px;border-radius:15px;text-align:cent=
+er;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-wei=
+ght:600;font-size:13px;color:#000" target=3D"_blank"><span><!--[if mso]><i =
+style=3D"mso-font-width:0%;mso-text-raise:0" hidden></i><![endif]--></span>=
+<span style=3D"max-width:100%;display:inline-block;line-height:120%;mso-pad=
+ding-alt:0px">APPLY NOW</span><span><!--[if mso]><i style=3D"mso-font-width=
+:0%" hidden>&#8203;</i><![endif]--></span></a> </td> </tr> </tbody> </table=
+> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> </td> </tr> <=
+/tbody> </table> </a><a href=3D"https://jobright.ai/jobs/info/6b241063d32cd=
+76f641e57aa?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_job_=
+alert__1797526072045_4111&amp;utm_medium=3Demail" style=3D"color:rgba(0,0,0=
+,1);text-decoration-line:none;text-decoration:none" target=3D"_blank"> <tab=
+le align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpaci=
+ng=3D"0" role=3D"presentation" id=3D"job-section" style=3D"border:1px solid=
+ #F2F3F4;border-radius:16px;margin-top:8px"> <tbody> <tr> <td> <table align=
+=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0"=
+ role=3D"presentation" id=3D"job-container" style=3D"padding:12px"> <tbody>=
+ <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=
+=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"margin-bottom:8px">=
+ <tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cell=
+Padding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"widt=
+h:100%"> <tr style=3D"width:100%"> <td> <table align=3D"center" width=3D"10=
+0%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation">=
+ <tbody style=3D"width:100%"> <tr style=3D"width:100%"> <td align=3D"left" =
+id=3D"job-icon-column" style=3D"width:32px"> <div id=3D"job-icon" style=3D"=
+width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);border-radius:6=
+px"> <img src=3D"https://media.licdn.com/dms/image/v2/D4E0BAQFgF4xtqyXBcg/c=
+ompany-logo_100_100/company-logo_100_100/0/1719257286385/citi_logo?e=3D2147=
+483647&v=3Dbeta&t=3DE0LjmXX_MaMB3pwg6W_ragjyCPSpChEG51ham_xSNVc" id=3D"job-=
+icon-img" style=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.=
+04);border-radius:6px" alt=3D"Jobright.ai Job Icon" /></div> </td> <td widt=
+h=3D"8px"></td> <td align=3D"left"> <p id=3D"job-company-name" style=3D"fon=
+t-size:11px;line-height:16px;color:#000;font-family:Inter, -apple-system, R=
+oboto, Helvetica, sans-serif;font-weight:600;margin:0;padding:0;margin-bott=
+om:0;margin-top:0;margin-left:0;margin-right:0"> Citi</p> <p id=3D"job-comp=
+any-categories" style=3D"font-size:11px;line-height:16px;color:rgba(0, 0, 0=
+, 0.40);font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;fon=
+t-style:normal;font-weight:400;margin:0;max-width:160px;white-space:nowrap;=
+overflow:hidden;text-overflow:ellipsis;height:16px;margin-top:0;margin-bott=
+om:0;margin-left:0;margin-right:0"> Finance =C2=B7 Late Stage </p> </td> </=
+tr> </tbody> </table> </td> <td align=3D"right" width=3D"48px"> <p id=3D"jo=
+b-match-percentage" style=3D"font-size:14px;line-height:32px;font-family:Ti=
+tillium Web, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;c=
+olor:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48px;height:32px;b=
+order-radius:6px;background:#00F0A033;margin-top:0;margin-right:auto;margin=
+-bottom:0;margin-left:auto"> <span>75%</span></p> </td> </tr> </tbody> </ta=
+ble> </td> </tr> </tbody> </table> <p id=3D"job-title" style=3D"font-size:1=
+6px;line-height:20px;margin:0;padding:0;margin-bottom:8px;font-family:Inter=
+, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;color:rgba(0=
+,0,0,1);margin-top:0;margin-left:0;margin-right:0"> <a href=3D"https://jobr=
+ight.ai/jobs/info/6b241063d32cd76f641e57aa?utm_source=3D1025&amp;imp_id=3D3=
+733311622262894892__digest_job_alert__1797526072045_4111&amp;utm_medium=3De=
+mail" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;text-decoratio=
+n:none" target=3D"_blank">Credit Trading Tool Developer</a></p> <table alig=
+n=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0=
+" role=3D"presentation"> <tbody> <tr> <td><p id=3D"job-tag" style=3D"font-s=
+ize:12px;line-height:16px;font-family:Inter, -apple-system, Roboto, Helveti=
+ca, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-r=
+adius:6px;background-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;=
+margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0"> $96K/yr - $=
+134K/yr</p><p id=3D"job-tag" style=3D"font-size:12px;line-height:16px;font-=
+family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:400;=
+color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px;background-color:#F2F=
+3F4;display:inline-block;margin:0 4px 4px 0;margin-top:0;margin-right:4px;m=
+argin-bottom:4px;margin-left:0"> New York, NY</p><p id=3D"job-tag" style=3D=
+"font-size:12px;line-height:16px;font-family:Inter, -apple-system, Roboto, =
+Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;b=
+order-radius:6px;background-color:#F2F3F4;display:inline-block;margin:0 4px=
+ 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0"> 10+ =
+referrals</p></td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <t=
+able align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpa=
+cing=3D"0" role=3D"presentation" style=3D"padding:4px 12px 12px 12px"> <tbo=
+dy> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPaddi=
+ng=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody> <tr> <td> <table =
+align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=
+=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"> <tr style=3D"wid=
+th:100%"><td> <p style=3D"font-size:14px;line-height:24px;margin:0;margin-t=
+op:0;margin-bottom:0;margin-left:0;margin-right:0"> <span style=3D"font-fam=
+ily:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:400;fon=
+t-size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-time-posted">16=
+ hours ago =C2=B7 </span><span style=3D"font-family:Inter, -apple-system, R=
+oboto, Helvetica, sans-serif;font-weight:600;font-size:11px;color:rgba(0,0,=
+0,1);line-height:16px" id=3D"job-be-an-early-applicant">Be an early applica=
+nt</span></p> </td><td align=3D"right"><a id=3D"apply-now-button" href=3D"h=
+ttps://jobright.ai/jobs/info/6b241063d32cd76f641e57aa?utm_source=3D1025&amp=
+;imp_id=3D3733311622262894892__digest_job_alert__1797526072045_4111&amp;utm=
+_medium=3Demail" style=3D"line-height:30px;text-decoration:none;display:inl=
+ine-block;max-width:100%;mso-padding-alt:0px;background-color:#00F0A0;width=
+:96px;height:30px;border-radius:15px;text-align:center;font-family:Inter, -=
+apple-system, Roboto, Helvetica, sans-serif;font-weight:600;font-size:13px;=
+color:#000" target=3D"_blank"><span><!--[if mso]><i style=3D"mso-font-width=
+:0%;mso-text-raise:0" hidden></i><![endif]--></span><span style=3D"max-widt=
+h:100%;display:inline-block;line-height:120%;mso-padding-alt:0px">APPLY NOW=
+</span><span><!--[if mso]><i style=3D"mso-font-width:0%" hidden>&#8203;</i>=
+<![endif]--></span></a> </td> </tr> </tbody> </table> </td> </tr> </tbody> =
+</table> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> </a><a=
+ href=3D"https://jobright.ai/jobs/info/6a5f81c9193b511309678db8?utm_source=
+=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert__1797526072045_4=
+111&amp;utm_medium=3Demail" style=3D"color:rgba(0,0,0,1);text-decoration-li=
+ne:none;text-decoration:none" target=3D"_blank"> <table align=3D"center" wi=
+dth=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"prese=
+ntation" id=3D"job-section" style=3D"border:1px solid #F2F3F4;border-radius=
+:16px;margin-top:8px"> <tbody> <tr> <td> <table align=3D"center" width=3D"1=
+00%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"=
+ id=3D"job-container" style=3D"padding:12px"> <tbody> <tr> <td> <table alig=
+n=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0=
+" role=3D"presentation" style=3D"margin-bottom:8px"> <tbody> <tr> <td> <tab=
+le align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpaci=
+ng=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"> <tr style=3D"w=
+idth:100%"> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPa=
+dding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"width:=
+100%"> <tr style=3D"width:100%"> <td align=3D"left" id=3D"job-icon-column" =
+style=3D"width:32px"> <div id=3D"job-icon" style=3D"width:32px;height:32px;=
+border:1px solid rgba(0, 0, 0, 0.04);border-radius:6px"> <img src=3D"https:=
+//media.licdn.com/dms/image/v2/C4E0BAQHW29Wyz9Q11w/company-logo_100_100/com=
+pany-logo_100_100/0/1631340331617?e=3D2147483647&v=3Dbeta&t=3DK7R_qLvWu1edj=
+FLP8vp806fVq6d3Tv5aGbhOMZo_qoE" id=3D"job-icon-img" style=3D"width:32px;hei=
+ght:32px;border:1px solid rgba(0, 0, 0, 0.04);border-radius:6px" alt=3D"Job=
+right.ai Job Icon" /></div> </td> <td width=3D"8px"></td> <td align=3D"left=
+"> <p id=3D"job-company-name" style=3D"font-size:11px;line-height:16px;colo=
+r:#000;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font=
+-weight:600;margin:0;padding:0;margin-bottom:0;margin-top:0;margin-left:0;m=
+argin-right:0"> Veeva Systems</p> <p id=3D"job-company-categories" style=3D=
+"font-size:11px;line-height:16px;color:rgba(0, 0, 0, 0.40);font-family:Inte=
+r, -apple-system, Roboto, Helvetica, sans-serif;font-style:normal;font-weig=
+ht:400;margin:0;max-width:160px;white-space:nowrap;overflow:hidden;text-ove=
+rflow:ellipsis;height:16px;margin-top:0;margin-bottom:0;margin-left:0;margi=
+n-right:0"> Healthcare =C2=B7 Public Company </p> </td> </tr> </tbody> </ta=
+ble> </td> <td align=3D"right" width=3D"48px"> <p id=3D"job-match-percentag=
+e" style=3D"font-size:14px;line-height:32px;font-family:Titillium Web, -app=
+le-system, Roboto, Helvetica, sans-serif;font-weight:700;color:rgba(0,0,0,1=
+);text-align:center;margin:0 auto;width:48px;height:32px;border-radius:6px;=
+background:#00F0A033;margin-top:0;margin-right:auto;margin-bottom:0;margin-=
+left:auto"> <span>72%</span></p> </td> </tr> </tbody> </table> </td> </tr> =
+</tbody> </table> <p id=3D"job-title" style=3D"font-size:16px;line-height:2=
+0px;margin:0;padding:0;margin-bottom:8px;font-family:Inter, -apple-system, =
+Roboto, Helvetica, sans-serif;font-weight:700;color:rgba(0,0,0,1);margin-to=
+p:0;margin-left:0;margin-right:0"> <a href=3D"https://jobright.ai/jobs/info=
+/6a5f81c9193b511309678db8?utm_source=3D1025&amp;imp_id=3D373331162226289489=
+2__digest_job_alert__1797526072045_4111&amp;utm_medium=3Demail" style=3D"co=
+lor:rgba(0,0,0,1);text-decoration-line:none;text-decoration:none" target=3D=
+"_blank">Associate Technical Consultant - Entry-Level Consulting</a></p> <t=
+able align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpa=
+cing=3D"0" role=3D"presentation"> <tbody> <tr> <td><p id=3D"job-tag" style=
+=3D"font-size:12px;line-height:16px;font-family:Inter, -apple-system, Robot=
+o, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8p=
+x;border-radius:6px;background-color:#F2F3F4;display:inline-block;margin:0 =
+4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0"> F=
+rom $80K/yr</p><p id=3D"job-tag" style=3D"font-size:12px;line-height:16px;f=
+ont-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:=
+400;color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px;background-color:=
+#F2F3F4;display:inline-block;margin:0 4px 4px 0;margin-top:0;margin-right:4=
+px;margin-bottom:4px;margin-left:0"> New York, NY</p><p id=3D"job-tag" styl=
+e=3D"font-size:12px;line-height:16px;font-family:Inter, -apple-system, Robo=
+to, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8=
+px;border-radius:6px;background-color:#F2F3F4;display:inline-block;margin:0=
+ 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0"> =
+10+ referrals</p></td> </tr> </tbody> </table> </td> </tr> </tbody> </table=
+> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cel=
+lSpacing=3D"0" role=3D"presentation" style=3D"padding:4px 12px 12px 12px"> =
+<tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellP=
+adding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody> <tr> <td> <ta=
+ble align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpac=
+ing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"> <tr style=3D"=
+width:100%"><td> <p style=3D"font-size:14px;line-height:24px;margin:0;margi=
+n-top:0;margin-bottom:0;margin-left:0;margin-right:0"> <span style=3D"font-=
+family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:400;=
+font-size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-time-posted"=
+>21 hours ago =C2=B7 </span><span style=3D"font-family:Inter, -apple-system=
+, Roboto, Helvetica, sans-serif;font-weight:600;font-size:11px;color:rgba(0=
+,0,0,1);line-height:16px" id=3D"job-be-an-early-applicant">Be an early appl=
+icant</span></p> </td><td align=3D"right"><a id=3D"apply-now-button" href=
+=3D"https://jobright.ai/jobs/info/6a5f81c9193b511309678db8?utm_source=3D102=
+5&amp;imp_id=3D3733311622262894892__digest_job_alert__1797526072045_4111&am=
+p;utm_medium=3Demail" style=3D"line-height:30px;text-decoration:none;displa=
+y:inline-block;max-width:100%;mso-padding-alt:0px;background-color:#00F0A0;=
+width:96px;height:30px;border-radius:15px;text-align:center;font-family:Int=
+er, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;font-size:=
+13px;color:#000" target=3D"_blank"><span><!--[if mso]><i style=3D"mso-font-=
+width:0%;mso-text-raise:0" hidden></i><![endif]--></span><span style=3D"max=
+-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px">APPL=
+Y NOW</span><span><!--[if mso]><i style=3D"mso-font-width:0%" hidden>&#8203=
+;</i><![endif]--></span></a> </td> </tr> </tbody> </table> </td> </tr> </tb=
+ody> </table> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <=
+/a><a href=3D"https://jobright.ai/jobs/info/6b230e09665b591caac3f84d?utm_so=
+urce=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert__17975260720=
+45_4111&amp;utm_medium=3Demail" style=3D"color:rgba(0,0,0,1);text-decoratio=
+n-line:none;text-decoration:none" target=3D"_blank"> <table align=3D"center=
+" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"p=
+resentation" id=3D"job-section" style=3D"border:1px solid #F2F3F4;border-ra=
+dius:16px;margin-top:8px"> <tbody> <tr> <td> <table align=3D"center" width=
+=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presenta=
+tion" id=3D"job-container" style=3D"padding:12px"> <tbody> <tr> <td> <table=
+ align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=
+=3D"0" role=3D"presentation" style=3D"margin-bottom:8px"> <tbody> <tr> <td>=
+ <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cell=
+Spacing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"> <tr style=
+=3D"width:100%"> <td> <table align=3D"center" width=3D"100%" border=3D"0" c=
+ellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"w=
+idth:100%"> <tr style=3D"width:100%"> <td align=3D"left" id=3D"job-icon-col=
+umn" style=3D"width:32px"> <div id=3D"job-icon" style=3D"width:32px;height:=
+32px;border:1px solid rgba(0, 0, 0, 0.04);border-radius:6px"> <img src=3D"h=
+ttps://media.licdn.com/dms/image/v2/D4E0BAQGcJ_VFBFYRbw/company-logo_100_10=
+0/company-logo_100_100/0/1709723232139/carytek_com_logo?e=3D2147483647&v=3D=
+beta&t=3Dfs7esCYeG5B2ac2bqwsPsUlUgWIYFZKcLZRaGdI65mc" id=3D"job-icon-img" s=
+tyle=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);border-=
+radius:6px" alt=3D"Jobright.ai Job Icon" /></div> </td> <td width=3D"8px"><=
+/td> <td align=3D"left"> <p id=3D"job-company-name" style=3D"font-size:11px=
+;line-height:16px;color:#000;font-family:Inter, -apple-system, Roboto, Helv=
+etica, sans-serif;font-weight:600;margin:0;padding:0;margin-bottom:0;margin=
+-top:0;margin-left:0;margin-right:0"> CaryTek</p> <p id=3D"job-company-cate=
+gories" style=3D"font-size:11px;line-height:16px;color:rgba(0, 0, 0, 0.40);=
+font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-style:=
+normal;font-weight:400;margin:0;max-width:160px;white-space:nowrap;overflow=
+:hidden;text-overflow:ellipsis;height:16px;margin-top:0;margin-bottom:0;mar=
+gin-left:0;margin-right:0"> Cloud Computing =C2=B7 Early Stage </p> </td> <=
+/tr> </tbody> </table> </td> <td align=3D"right" width=3D"48px"> <p id=3D"j=
+ob-match-percentage" style=3D"font-size:14px;line-height:32px;font-family:T=
+itillium Web, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;=
+color:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48px;height:32px;=
+border-radius:6px;background:#00F0A033;margin-top:0;margin-right:auto;margi=
+n-bottom:0;margin-left:auto"> <span>62%</span></p> </td> </tr> </tbody> </t=
+able> </td> </tr> </tbody> </table> <p id=3D"job-title" style=3D"font-size:=
+16px;line-height:20px;margin:0;padding:0;margin-bottom:8px;font-family:Inte=
+r, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;color:rgba(=
+0,0,0,1);margin-top:0;margin-left:0;margin-right:0"> <a href=3D"https://job=
+right.ai/jobs/info/6b230e09665b591caac3f84d?utm_source=3D1025&amp;imp_id=3D=
+3733311622262894892__digest_job_alert__1797526072045_4111&amp;utm_medium=3D=
+email" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;text-decorati=
+on:none" target=3D"_blank">junior Security Analyst</a></p> <table align=3D"=
+center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" rol=
+e=3D"presentation"> <tbody> <tr> <td><p id=3D"job-tag" style=3D"font-size:1=
+2px;line-height:16px;font-family:Inter, -apple-system, Roboto, Helvetica, s=
+ans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius=
+:6px;background-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;margi=
+n-top:0;margin-right:4px;margin-bottom:4px;margin-left:0"> $45/hr - $45/hr<=
+/p><p id=3D"job-tag" style=3D"font-size:12px;line-height:16px;font-family:I=
+nter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:400;color:rg=
+ba(0,0,0,1);padding:4px 8px;border-radius:6px;background-color:#F2F3F4;disp=
+lay:inline-block;margin:0 4px 4px 0;margin-top:0;margin-right:4px;margin-bo=
+ttom:4px;margin-left:0"> New York, NY</p></td> </tr> </tbody> </table> </td=
+> </tr> </tbody> </table> <table align=3D"center" width=3D"100%" border=3D"=
+0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"paddi=
+ng:4px 12px 12px 12px"> <tbody> <tr> <td> <table align=3D"center" width=3D"=
+100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation=
+"> <tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" ce=
+llPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"wi=
+dth:100%"> <tr style=3D"width:100%"><td> <p style=3D"font-size:14px;line-he=
+ight:24px;margin:0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:=
+0"> <span style=3D"font-family:Inter, -apple-system, Roboto, Helvetica, san=
+s-serif;font-weight:400;font-size:11px;color:rgba(0,0,0,1);line-height:16px=
+" id=3D"job-time-posted">18 hours ago =C2=B7 </span><span style=3D"font-fam=
+ily:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;fon=
+t-size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-be-an-early-app=
+licant">Be an early applicant</span></p> </td><td align=3D"right"><a id=3D"=
+apply-now-button" href=3D"https://jobright.ai/jobs/info/6b230e09665b591caac=
+3f84d?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert_=
+_1797526072045_4111&amp;utm_medium=3Demail" style=3D"line-height:30px;text-=
+decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;bac=
+kground-color:#00F0A0;width:96px;height:30px;border-radius:15px;text-align:=
+center;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font=
+-weight:600;font-size:13px;color:#000" target=3D"_blank"><span><!--[if mso]=
+><i style=3D"mso-font-width:0%;mso-text-raise:0" hidden></i><![endif]--></s=
+pan><span style=3D"max-width:100%;display:inline-block;line-height:120%;mso=
+-padding-alt:0px">APPLY NOW</span><span><!--[if mso]><i style=3D"mso-font-w=
+idth:0%" hidden>&#8203;</i><![endif]--></span></a> </td> </tr> </tbody> </t=
+able> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> </td> </t=
+r> </tbody> </table> </a><a href=3D"https://jobright.ai/jobs/info/6b1c88ae9=
+59ce4f699bfbd94?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_=
+job_alert__1797526072045_4111&amp;utm_medium=3Demail" style=3D"color:rgba(0=
+,0,0,1);text-decoration-line:none;text-decoration:none" target=3D"_blank"> =
+<table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellS=
+pacing=3D"0" role=3D"presentation" id=3D"job-section" style=3D"border:1px s=
+olid #F2F3F4;border-radius:16px;margin-top:8px"> <tbody> <tr> <td> <table a=
+lign=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=
+=3D"0" role=3D"presentation" id=3D"job-container" style=3D"padding:12px"> <=
+tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPa=
+dding=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"margin-bottom:=
+8px"> <tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0"=
+ cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D=
+"width:100%"> <tr style=3D"width:100%"> <td> <table align=3D"center" width=
+=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presenta=
+tion"> <tbody style=3D"width:100%"> <tr style=3D"width:100%"> <td align=3D"=
+left" id=3D"job-icon-column" style=3D"width:32px"> <div id=3D"job-icon" sty=
+le=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);border-ra=
+dius:6px"> <img src=3D"https://media.licdn.com/dms/image/v2/C560BAQEgZyD0JY=
+8dTA/company-logo_100_100/company-logo_100_100/0/1630645938186?e=3D21474836=
+47&v=3Dbeta&t=3DrtUNZayNFddz2ZEVUXEZVkDrnx6z-sh2A6Z8ZQvTSqc" id=3D"job-icon=
+-img" style=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);=
+border-radius:6px" alt=3D"Jobright.ai Job Icon" /></div> </td> <td width=3D=
+"8px"></td> <td align=3D"left"> <p id=3D"job-company-name" style=3D"font-si=
+ze:11px;line-height:16px;color:#000;font-family:Inter, -apple-system, Robot=
+o, Helvetica, sans-serif;font-weight:600;margin:0;padding:0;margin-bottom:0=
+;margin-top:0;margin-left:0;margin-right:0"> BeaconFire Inc.</p> <p id=3D"j=
+ob-company-categories" style=3D"font-size:11px;line-height:16px;color:rgba(=
+0, 0, 0, 0.40);font-family:Inter, -apple-system, Roboto, Helvetica, sans-se=
+rif;font-style:normal;font-weight:400;margin:0;max-width:160px;white-space:=
+nowrap;overflow:hidden;text-overflow:ellipsis;height:16px;margin-top:0;marg=
+in-bottom:0;margin-left:0;margin-right:0"> Cloud Computing =C2=B7 Late Stag=
+e </p> </td> </tr> </tbody> </table> </td> <td align=3D"right" width=3D"48p=
+x"> <p id=3D"job-match-percentage" style=3D"font-size:14px;line-height:32px=
+;font-family:Titillium Web, -apple-system, Roboto, Helvetica, sans-serif;fo=
+nt-weight:700;color:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48p=
+x;height:32px;border-radius:6px;background:#00F0A033;margin-top:0;margin-ri=
+ght:auto;margin-bottom:0;margin-left:auto"> <span>55%</span></p> </td> </tr=
+> </tbody> </table> </td> </tr> </tbody> </table> <p id=3D"job-title" style=
+=3D"font-size:16px;line-height:20px;margin:0;padding:0;margin-bottom:8px;fo=
+nt-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:7=
+00;color:rgba(0,0,0,1);margin-top:0;margin-left:0;margin-right:0"> <a href=
+=3D"https://jobright.ai/jobs/info/6b1c88ae959ce4f699bfbd94?utm_source=3D102=
+5&amp;imp_id=3D3733311622262894892__digest_job_alert__1797526072045_4111&am=
+p;utm_medium=3Demail" style=3D"color:rgba(0,0,0,1);text-decoration-line:non=
+e;text-decoration:none" target=3D"_blank">Artificial Intelligence Engineer<=
+/a></p> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"=
+0" cellSpacing=3D"0" role=3D"presentation"> <tbody> <tr> <td><p id=3D"job-t=
+ag" style=3D"font-size:12px;line-height:16px;font-family:Inter, -apple-syst=
+em, Roboto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);paddi=
+ng:4px 8px;border-radius:6px;background-color:#F2F3F4;display:inline-block;=
+margin:0 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margin-l=
+eft:0"> $62K/yr - $80K/yr</p><p id=3D"job-tag" style=3D"font-size:12px;line=
+-height:16px;font-family:Inter, -apple-system, Roboto, Helvetica, sans-seri=
+f;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px;bac=
+kground-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;margin-top:0;=
+margin-right:4px;margin-bottom:4px;margin-left:0"> New York, NY</p><p id=3D=
+"job-tag" style=3D"font-size:12px;line-height:16px;font-family:Inter, -appl=
+e-system, Roboto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1)=
+;padding:4px 8px;border-radius:6px;background-color:#F2F3F4;display:inline-=
+block;margin:0 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;ma=
+rgin-left:0"> 1+ referrals</p></td> </tr> </tbody> </table> </td> </tr> </t=
+body> </table> <table align=3D"center" width=3D"100%" border=3D"0" cellPadd=
+ing=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"padding:4px 12px=
+ 12px 12px"> <tbody> <tr> <td> <table align=3D"center" width=3D"100%" borde=
+r=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody> =
+<tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=
+=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"=
+> <tr style=3D"width:100%"><td> <p style=3D"font-size:14px;line-height:24px=
+;margin:0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0"> <span=
+ style=3D"font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;f=
+ont-weight:400;font-size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"j=
+ob-time-posted">22 hours ago =C2=B7 </span><span style=3D"font-family:Inter=
+, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;font-size:11=
+px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-be-an-early-applicant">B=
+e an early applicant</span></p> </td><td align=3D"right"><a id=3D"apply-now=
+-button" href=3D"https://jobright.ai/jobs/info/6b1c88ae959ce4f699bfbd94?utm=
+_source=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert__17975260=
+72045_4111&amp;utm_medium=3Demail" style=3D"line-height:30px;text-decoratio=
+n:none;display:inline-block;max-width:100%;mso-padding-alt:0px;background-c=
+olor:#00F0A0;width:96px;height:30px;border-radius:15px;text-align:center;fo=
+nt-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:6=
+00;font-size:13px;color:#000" target=3D"_blank"><span><!--[if mso]><i style=
+=3D"mso-font-width:0%;mso-text-raise:0" hidden></i><![endif]--></span><span=
+ style=3D"max-width:100%;display:inline-block;line-height:120%;mso-padding-=
+alt:0px">APPLY NOW</span><span><!--[if mso]><i style=3D"mso-font-width:0%" =
+hidden>&#8203;</i><![endif]--></span></a> </td> </tr> </tbody> </table> </t=
+d> </tr> </tbody> </table> </td> </tr> </tbody> </table> </td> </tr> </tbod=
+y> </table> </a><a href=3D"https://jobright.ai/jobs/info/6b06f4f00cb1362925=
+cf1692?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert=
+__1797526072045_4111&amp;utm_medium=3Demail" style=3D"color:rgba(0,0,0,1);t=
+ext-decoration-line:none;text-decoration:none" target=3D"_blank"> <table al=
+ign=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D=
+"0" role=3D"presentation" id=3D"job-section" style=3D"border:1px solid #F2F=
+3F4;border-radius:16px;margin-top:8px"> <tbody> <tr> <td> <table align=3D"c=
+enter" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=
+=3D"presentation" id=3D"job-container" style=3D"padding:12px"> <tbody> <tr>=
+ <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0"=
+ cellSpacing=3D"0" role=3D"presentation" style=3D"margin-bottom:8px"> <tbod=
+y> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPaddin=
+g=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%=
+"> <tr style=3D"width:100%"> <td> <table align=3D"center" width=3D"100%" bo=
+rder=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbod=
+y style=3D"width:100%"> <tr style=3D"width:100%"> <td align=3D"left" id=3D"=
+job-icon-column" style=3D"width:32px"> <div id=3D"job-icon" style=3D"width:=
+32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);border-radius:6px"> <=
+img src=3D"https://media.licdn.com/dms/image/v2/C560BAQG5QvGxuM1nwQ/company=
+-logo_100_100/company-logo_100_100/0/1669842853621/bcg_x_logo?e=3D214748364=
+7&v=3Dbeta&t=3DsE4HSmdip5CgpouGgpe_vo7rXlLZMG9eCD8vF2uLtBU" id=3D"job-icon-=
+img" style=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);b=
+order-radius:6px" alt=3D"Jobright.ai Job Icon" /></div> </td> <td width=3D"=
+8px"></td> <td align=3D"left"> <p id=3D"job-company-name" style=3D"font-siz=
+e:11px;line-height:16px;color:#000;font-family:Inter, -apple-system, Roboto=
+, Helvetica, sans-serif;font-weight:600;margin:0;padding:0;margin-bottom:0;=
+margin-top:0;margin-left:0;margin-right:0"> BCG X</p> <p id=3D"job-company-=
+categories" style=3D"font-size:11px;line-height:16px;color:rgba(0, 0, 0, 0.=
+40);font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-st=
+yle:normal;font-weight:400;margin:0;max-width:160px;white-space:nowrap;over=
+flow:hidden;text-overflow:ellipsis;height:16px;margin-top:0;margin-bottom:0=
+;margin-left:0;margin-right:0"> Computer Software =C2=B7 Late Stage </p> </=
+td> </tr> </tbody> </table> </td> <td align=3D"right" width=3D"48px"> <p id=
+=3D"job-match-percentage" style=3D"font-size:14px;line-height:32px;font-fam=
+ily:Titillium Web, -apple-system, Roboto, Helvetica, sans-serif;font-weight=
+:700;color:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48px;height:=
+32px;border-radius:6px;background:#00F0A033;margin-top:0;margin-right:auto;=
+margin-bottom:0;margin-left:auto"> <span>78%</span></p> </td> </tr> </tbody=
+> </table> </td> </tr> </tbody> </table> <p id=3D"job-title" style=3D"font-=
+size:16px;line-height:20px;margin:0;padding:0;margin-bottom:8px;font-family=
+:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;color:=
+rgba(0,0,0,1);margin-top:0;margin-left:0;margin-right:0"> <a href=3D"https:=
+//jobright.ai/jobs/info/6b06f4f00cb1362925cf1692?utm_source=3D1025&amp;imp_=
+id=3D3733311622262894892__digest_job_alert__1797526072045_4111&amp;utm_medi=
+um=3Demail" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;text-dec=
+oration:none" target=3D"_blank">Forward Deployed AI Engineer, United States=
+ - BCG X</a></p> <table align=3D"center" width=3D"100%" border=3D"0" cellPa=
+dding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody> <tr> <td><p id=
+=3D"job-tag" style=3D"font-size:12px;line-height:16px;font-family:Inter, -a=
+pple-system, Roboto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0=
+,1);padding:4px 8px;border-radius:6px;background-color:#F2F3F4;display:inli=
+ne-block;margin:0 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px=
+;margin-left:0"> $120K/yr - $120K/yr</p><p id=3D"job-tag" style=3D"font-siz=
+e:12px;line-height:16px;font-family:Inter, -apple-system, Roboto, Helvetica=
+, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-rad=
+ius:6px;background-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;ma=
+rgin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0"> New York, NY<=
+/p><p id=3D"job-tag" style=3D"font-size:12px;line-height:16px;font-family:I=
+nter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:400;color:rg=
+ba(0,0,0,1);padding:4px 8px;border-radius:6px;background-color:#F2F3F4;disp=
+lay:inline-block;margin:0 4px 4px 0;margin-top:0;margin-right:4px;margin-bo=
+ttom:4px;margin-left:0"> 6+ referrals</p></td> </tr> </tbody> </table> </td=
+> </tr> </tbody> </table> <table align=3D"center" width=3D"100%" border=3D"=
+0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"paddi=
+ng:4px 12px 12px 12px"> <tbody> <tr> <td> <table align=3D"center" width=3D"=
+100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation=
+"> <tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" ce=
+llPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"wi=
+dth:100%"> <tr style=3D"width:100%"><td> <p style=3D"font-size:14px;line-he=
+ight:24px;margin:0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:=
+0"> <span style=3D"font-family:Inter, -apple-system, Roboto, Helvetica, san=
+s-serif;font-weight:400;font-size:11px;color:rgba(0,0,0,1);line-height:16px=
+" id=3D"job-time-posted">23 hours ago =C2=B7 </span><span style=3D"font-fam=
+ily:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;fon=
+t-size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-be-an-early-app=
+licant">Be an early applicant</span></p> </td><td align=3D"right"><a id=3D"=
+apply-now-button" href=3D"https://jobright.ai/jobs/info/6b06f4f00cb1362925c=
+f1692?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert_=
+_1797526072045_4111&amp;utm_medium=3Demail" style=3D"line-height:30px;text-=
+decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;bac=
+kground-color:#00F0A0;width:96px;height:30px;border-radius:15px;text-align:=
+center;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font=
+-weight:600;font-size:13px;color:#000" target=3D"_blank"><span><!--[if mso]=
+><i style=3D"mso-font-width:0%;mso-text-raise:0" hidden></i><![endif]--></s=
+pan><span style=3D"max-width:100%;display:inline-block;line-height:120%;mso=
+-padding-alt:0px">APPLY NOW</span><span><!--[if mso]><i style=3D"mso-font-w=
+idth:0%" hidden>&#8203;</i><![endif]--></span></a> </td> </tr> </tbody> </t=
+able> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> </td> </t=
+r> </tbody> </table> </a><a href=3D"https://jobright.ai/jobs/info/6b065450d=
+e976ed75330654f?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_=
+job_alert__1797526072045_4111&amp;utm_medium=3Demail" style=3D"color:rgba(0=
+,0,0,1);text-decoration-line:none;text-decoration:none" target=3D"_blank"> =
+<table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellS=
+pacing=3D"0" role=3D"presentation" id=3D"job-section" style=3D"border:1px s=
+olid #F2F3F4;border-radius:16px;margin-top:8px"> <tbody> <tr> <td> <table a=
+lign=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=
+=3D"0" role=3D"presentation" id=3D"job-container" style=3D"padding:12px"> <=
+tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPa=
+dding=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"margin-bottom:=
+8px"> <tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0"=
+ cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D=
+"width:100%"> <tr style=3D"width:100%"> <td> <table align=3D"center" width=
+=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presenta=
+tion"> <tbody style=3D"width:100%"> <tr style=3D"width:100%"> <td align=3D"=
+left" id=3D"job-icon-column" style=3D"width:32px"> <div id=3D"job-icon" sty=
+le=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);border-ra=
+dius:6px"> <img src=3D"https://media.licdn.com/dms/image/v2/D4E0BAQE5Q8byVO=
+GgoQ/company-logo_100_100/company-logo_100_100/0/1719839383254/dev_10_logo?=
+e=3D2147483647&v=3Dbeta&t=3DmlHUxYwkzSG4ighti9-D-BPuXkoOXCvy-AJz-B7MQpo" id=
+=3D"job-icon-img" style=3D"width:32px;height:32px;border:1px solid rgba(0, =
+0, 0, 0.04);border-radius:6px" alt=3D"Jobright.ai Job Icon" /></div> </td> =
+<td width=3D"8px"></td> <td align=3D"left"> <p id=3D"job-company-name" styl=
+e=3D"font-size:11px;line-height:16px;color:#000;font-family:Inter, -apple-s=
+ystem, Roboto, Helvetica, sans-serif;font-weight:600;margin:0;padding:0;mar=
+gin-bottom:0;margin-top:0;margin-left:0;margin-right:0"> Dev10</p> <p id=3D=
+"job-company-categories" style=3D"font-size:11px;line-height:16px;color:rgb=
+a(0, 0, 0, 0.40);font-family:Inter, -apple-system, Roboto, Helvetica, sans-=
+serif;font-style:normal;font-weight:400;margin:0;max-width:160px;white-spac=
+e:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px;margin-top:0;ma=
+rgin-bottom:0;margin-left:0;margin-right:0"> Software =C2=B7 Late Stage </p=
+> </td> </tr> </tbody> </table> </td> <td align=3D"right" width=3D"48px"> <=
+p id=3D"job-match-percentage" style=3D"font-size:14px;line-height:32px;font=
+-family:Titillium Web, -apple-system, Roboto, Helvetica, sans-serif;font-we=
+ight:700;color:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48px;hei=
+ght:32px;border-radius:6px;background:#00F0A033;margin-top:0;margin-right:a=
+uto;margin-bottom:0;margin-left:auto"> <span>73%</span></p> </td> </tr> </t=
+body> </table> </td> </tr> </tbody> </table> <p id=3D"job-title" style=3D"f=
+ont-size:16px;line-height:20px;margin:0;padding:0;margin-bottom:8px;font-fa=
+mily:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;co=
+lor:rgba(0,0,0,1);margin-top:0;margin-left:0;margin-right:0"> <a href=3D"ht=
+tps://jobright.ai/jobs/info/6b065450de976ed75330654f?utm_source=3D1025&amp;=
+imp_id=3D3733311622262894892__digest_job_alert__1797526072045_4111&amp;utm_=
+medium=3Demail" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;text=
+-decoration:none" target=3D"_blank">Entry Level Data Engineer</a></p> <tabl=
+e align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacin=
+g=3D"0" role=3D"presentation"> <tbody> <tr> <td><p id=3D"job-tag" style=3D"=
+font-size:12px;line-height:16px;font-family:Inter, -apple-system, Roboto, H=
+elvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;bo=
+rder-radius:6px;background-color:#F2F3F4;display:inline-block;margin:0 4px =
+4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0"> $600/=
+wk - $600/wk</p><p id=3D"job-tag" style=3D"font-size:12px;line-height:16px;=
+font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight=
+:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px;background-color=
+:#F2F3F4;display:inline-block;margin:0 4px 4px 0;margin-top:0;margin-right:=
+4px;margin-bottom:4px;margin-left:0"> New York, NY</p><p id=3D"job-tag" sty=
+le=3D"font-size:12px;line-height:16px;font-family:Inter, -apple-system, Rob=
+oto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px =
+8px;border-radius:6px;background-color:#F2F3F4;display:inline-block;margin:=
+0 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0">=
+ 1+ referrals</p></td> </tr> </tbody> </table> </td> </tr> </tbody> </table=
+> <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cel=
+lSpacing=3D"0" role=3D"presentation" style=3D"padding:4px 12px 12px 12px"> =
+<tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellP=
+adding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody> <tr> <td> <ta=
+ble align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpac=
+ing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"> <tr style=3D"=
+width:100%"><td> <p style=3D"font-size:14px;line-height:24px;margin:0;margi=
+n-top:0;margin-bottom:0;margin-left:0;margin-right:0"> <span style=3D"font-=
+family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:400;=
+font-size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-time-posted"=
+>20 hours ago =C2=B7 </span><span style=3D"font-family:Inter, -apple-system=
+, Roboto, Helvetica, sans-serif;font-weight:600;font-size:11px;color:rgba(0=
+,0,0,1);line-height:16px" id=3D"job-be-an-early-applicant">Be an early appl=
+icant</span></p> </td><td align=3D"right"><a id=3D"apply-now-button" href=
+=3D"https://jobright.ai/jobs/info/6b065450de976ed75330654f?utm_source=3D102=
+5&amp;imp_id=3D3733311622262894892__digest_job_alert__1797526072045_4111&am=
+p;utm_medium=3Demail" style=3D"line-height:30px;text-decoration:none;displa=
+y:inline-block;max-width:100%;mso-padding-alt:0px;background-color:#00F0A0;=
+width:96px;height:30px;border-radius:15px;text-align:center;font-family:Int=
+er, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;font-size:=
+13px;color:#000" target=3D"_blank"><span><!--[if mso]><i style=3D"mso-font-=
+width:0%;mso-text-raise:0" hidden></i><![endif]--></span><span style=3D"max=
+-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px">APPL=
+Y NOW</span><span><!--[if mso]><i style=3D"mso-font-width:0%" hidden>&#8203=
+;</i><![endif]--></span></a> </td> </tr> </tbody> </table> </td> </tr> </tb=
+ody> </table> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <=
+/a><a href=3D"https://jobright.ai/jobs/info/6b240ea579cb96bfd8befc30?utm_so=
+urce=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert__17975260720=
+45_4111&amp;utm_medium=3Demail" style=3D"color:rgba(0,0,0,1);text-decoratio=
+n-line:none;text-decoration:none" target=3D"_blank"> <table align=3D"center=
+" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"p=
+resentation" id=3D"job-section" style=3D"border:1px solid #F2F3F4;border-ra=
+dius:16px;margin-top:8px"> <tbody> <tr> <td> <table align=3D"center" width=
+=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presenta=
+tion" id=3D"job-container" style=3D"padding:12px"> <tbody> <tr> <td> <table=
+ align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=
+=3D"0" role=3D"presentation" style=3D"margin-bottom:8px"> <tbody> <tr> <td>=
+ <table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cell=
+Spacing=3D"0" role=3D"presentation"> <tbody style=3D"width:100%"> <tr style=
+=3D"width:100%"> <td> <table align=3D"center" width=3D"100%" border=3D"0" c=
+ellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"w=
+idth:100%"> <tr style=3D"width:100%"> <td align=3D"left" id=3D"job-icon-col=
+umn" style=3D"width:32px"> <div id=3D"job-icon" style=3D"width:32px;height:=
+32px;border:1px solid rgba(0, 0, 0, 0.04);border-radius:6px"> <img src=3D"h=
+ttps://media.licdn.com/dms/image/v2/D560BAQEwz_chVQcejQ/company-logo_100_10=
+0/B56Z.zj7waKoAM-/0/1785423969594/iconma_logo?e=3D2147483647&v=3Dbeta&t=3D4=
+W_jK2UKS5yqNuSO_3FcXQxgfGDBkPKtL7JIJyMYDIw" id=3D"job-icon-img" style=3D"wi=
+dth:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.04);border-radius:6px=
+" alt=3D"Jobright.ai Job Icon" /></div> </td> <td width=3D"8px"></td> <td a=
+lign=3D"left"> <p id=3D"job-company-name" style=3D"font-size:11px;line-heig=
+ht:16px;color:#000;font-family:Inter, -apple-system, Roboto, Helvetica, san=
+s-serif;font-weight:600;margin:0;padding:0;margin-bottom:0;margin-top:0;mar=
+gin-left:0;margin-right:0"> ICONMA</p> <p id=3D"job-company-categories" sty=
+le=3D"font-size:11px;line-height:16px;color:rgba(0, 0, 0, 0.40);font-family=
+:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-style:normal;font=
+-weight:400;margin:0;max-width:160px;white-space:nowrap;overflow:hidden;tex=
+t-overflow:ellipsis;height:16px;margin-top:0;margin-bottom:0;margin-left:0;=
+margin-right:0"> Information Technology =C2=B7 Late Stage </p> </td> </tr> =
+</tbody> </table> </td> <td align=3D"right" width=3D"48px"> <p id=3D"job-ma=
+tch-percentage" style=3D"font-size:14px;line-height:32px;font-family:Titill=
+ium Web, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;color=
+:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48px;height:32px;borde=
+r-radius:6px;background:#00F0A033;margin-top:0;margin-right:auto;margin-bot=
+tom:0;margin-left:auto"> <span>48%</span></p> </td> </tr> </tbody> </table>=
+ </td> </tr> </tbody> </table> <p id=3D"job-title" style=3D"font-size:16px;=
+line-height:20px;margin:0;padding:0;margin-bottom:8px;font-family:Inter, -a=
+pple-system, Roboto, Helvetica, sans-serif;font-weight:700;color:rgba(0,0,0=
+,1);margin-top:0;margin-left:0;margin-right:0"> <a href=3D"https://jobright=
+.ai/jobs/info/6b240ea579cb96bfd8befc30?utm_source=3D1025&amp;imp_id=3D37333=
+11622262894892__digest_job_alert__1797526072045_4111&amp;utm_medium=3Demail=
+" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;text-decoration:no=
+ne" target=3D"_blank">Process Analyst I</a></p> <table align=3D"center" wid=
+th=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presen=
+tation"> <tbody> <tr> <td><p id=3D"job-tag" style=3D"font-size:12px;line-he=
+ight:16px;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;f=
+ont-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px;backgr=
+ound-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;margin-top:0;mar=
+gin-right:4px;margin-bottom:4px;margin-left:0"> $31.62/hr - $36.62/hr</p><p=
+ id=3D"job-tag" style=3D"font-size:12px;line-height:16px;font-family:Inter,=
+ -apple-system, Roboto, Helvetica, sans-serif;font-weight:400;color:rgba(0,=
+0,0,1);padding:4px 8px;border-radius:6px;background-color:#F2F3F4;display:i=
+nline-block;margin:0 4px 4px 0;margin-top:0;margin-right:4px;margin-bottom:=
+4px;margin-left:0"> Tarrytown, NY</p></td> </tr> </tbody> </table> </td> </=
+tr> </tbody> </table> <table align=3D"center" width=3D"100%" border=3D"0" c=
+ellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation" style=3D"padding:4=
+px 12px 12px 12px"> <tbody> <tr> <td> <table align=3D"center" width=3D"100%=
+" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <=
+tbody> <tr> <td> <table align=3D"center" width=3D"100%" border=3D"0" cellPa=
+dding=3D"0" cellSpacing=3D"0" role=3D"presentation"> <tbody style=3D"width:=
+100%"> <tr style=3D"width:100%"><td> <p style=3D"font-size:14px;line-height=
+:24px;margin:0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0"> =
+<span style=3D"font-family:Inter, -apple-system, Roboto, Helvetica, sans-se=
+rif;font-weight:400;font-size:11px;color:rgba(0,0,0,1);line-height:16px" id=
+=3D"job-time-posted">15 minutes ago =C2=B7 </span><span style=3D"font-famil=
+y:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;font-=
+size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-be-an-early-appli=
+cant">Be an early applicant</span></p> </td><td align=3D"right"><a id=3D"ap=
+ply-now-button" href=3D"https://jobright.ai/jobs/info/6b240ea579cb96bfd8bef=
+c30?utm_source=3D1025&amp;imp_id=3D3733311622262894892__digest_job_alert__1=
+797526072045_4111&amp;utm_medium=3Demail" style=3D"line-height:30px;text-de=
+coration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;backg=
+round-color:#00F0A0;width:96px;height:30px;border-radius:15px;text-align:ce=
+nter;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-w=
+eight:600;font-size:13px;color:#000" target=3D"_blank"><span><!--[if mso]><=
+i style=3D"mso-font-width:0%;mso-text-raise:0" hidden></i><![endif]--></spa=
+n><span style=3D"max-width:100%;display:inline-block;line-height:120%;mso-p=
+adding-alt:0px">APPLY NOW</span><span><!--[if mso]><i style=3D"mso-font-wid=
+th:0%" hidden>&#8203;</i><![endif]--></span></a> </td> </tr> </tbody> </tab=
+le> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> </td> </tr>=
+ </tbody> </table> </a><a href=3D"https://jobright.ai/?utm_source=3D1025&am=
+p;utm_medium=3Demail" id=3D"view-more-button" style=3D"line-height:40px;tex=
+t-decoration:none;display:inline-block;max-width:100%;mso-padding-alt:0px;w=
+idth:100%;height:40px;border-radius:26px;background-color:#000;color:#FFF;f=
+ont-size:16px;font-family:Inter, -apple-system, Roboto, Helvetica, sans-ser=
+if;font-weight:800;text-align:center;margin-top:24px" target=3D"_blank"><sp=
+an><!--[if mso]><i style=3D"mso-font-width:0%;mso-text-raise:0" hidden></i>=
+<![endif]--></span><span style=3D"max-width:100%;display:inline-block;line-=
+height:120%;mso-padding-alt:0px">View More Opportunities</span><span><!--[i=
+f mso]><i style=3D"mso-font-width:0%" hidden>&#8203;</i><![endif]--></span>=
+</a><table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" c=
+ellSpacing=3D"0" role=3D"presentation" id=3D"footer-section" style=3D"paddi=
+ng:0px;margin:24px 0px"> <tbody> <tr> <td> <table align=3D"center" width=3D=
+"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentatio=
+n"> <tbody style=3D"width:100%"> <tr style=3D"width:100%"> <td align=3D"lef=
+t"> <p id=3D"footer-text" style=3D"font-size:11px;line-height:16px;color:#0=
+00;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-wei=
+ght:400;margin:0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0"=
+> Happy Job Hunting,</p> <p id=3D"footer-text-bold" style=3D"font-size:11px=
+;line-height:16px;color:#000;font-family:Inter, -apple-system, Roboto, Helv=
+etica, sans-serif;font-weight:700;margin:0;margin-top:0;margin-bottom:0;mar=
+gin-left:0;margin-right:0"> The Jobright.ai Team</p> </td> <td style=3D"tex=
+t-align:right"> <table cellPadding=3D"0" cellSpacing=3D"0" align=3D"right">=
+ <tr> <td align=3D"right"><img id=3D"footer-logo" alt=3D"Jobright.ai Logo" =
+src=3D"https://static.jobright.ai/img/logo/logo_mail.png" style=3D"display:=
+block;outline:none;border:0;text-decoration:none;width:96px;height:24px" />=
+ </td> </tr> </table> </td> </tr> </tbody> </table> </td> </tr> </tbody> </=
+table><a href=3D"https://jobright.ai/?retarget=3Djobalert" id=3D"update-job=
+-alert-preference" style=3D"color:#000;text-decoration-line:none;font-famil=
+y:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-size:13px;font-s=
+tyle:normal;font-weight:400;line-height:16px" target=3D"_blank">Update Job =
+Alert Preference</a><span style=3D"color:#000;margin:0 8px">|</span><a href=
+=3D"https://us-west-2.user-subscription.com/uw/a6b0edf8-c4a4-458b-9614-d14e=
+91feefa1/2e4d55fa-3f39-45df-80db-7a51cdf244ed/010101a284e72b01-6163ebd3-6db=
+8-4839-9437-5f0b349935e2-000000" id=3D"unsubscribe-link" style=3D"color:#00=
+0;text-decoration-line:none;font-family:Inter, -apple-system, Roboto, Helve=
+tica, sans-serif;font-size:13px;font-style:normal;font-weight:400;line-heig=
+ht:16px" target=3D"_blank">Unsubscribe</a> </td> </tr> </tbody> </table></b=
+ody>
+
+</html>

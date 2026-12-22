@@ -107,3 +107,59 @@ h3.stage { text-transform: capitalize; margin: 1.2rem 0 0.4rem; font-size: 0.95r
 ul.plain { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .subtabs nav { display: flex; gap: 0.25rem; }
 .posting .badge { margin-left: 0.4rem; }
+
+/* briefs */
+.brief h4 { margin: 1rem 0 0.3rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.brief p { margin: 0.5rem 0; }
+ul.points { margin: 0; padding-left: 1.2rem; }
+ul.points li { margin: 0.3rem 0; }
+.cite { font-size: 0.75rem; margin-left: 0.15rem; vertical-align: super; }
+ol.sources { margin: 0; padding-left: 1.4rem; font-size: 0.85rem; }
+button.linklike { background: none; border: none; text-align: left; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+
+/* try a posting, weights */
+.trybox summary { cursor: pointer; }
+.trybox .form { margin-top: 0.8rem; }
+.tryresult { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
+.tryresult h3 { margin: 0.2rem 0; }
+.tryresult h4 { margin: 0.9rem 0 0.2rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.row.weights label { min-width: 8rem; }
+
+/* outreach */
+.draft { border-top: 1px solid var(--line); margin-top: 0.8rem; padding-top: 0.4rem; }
+.draft h4 { margin: 0.4rem 0; }
+.draftbody { font-family: inherit; line-height: 1.5; white-space: pre-wrap; }
+
+/* jobs: one list, one detail pane */
+main.wide { max-width: 82rem; }
+.jobs { display: grid; grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 52rem) { .jobs { grid-template-columns: minmax(0, 1fr); } }
+.joblist { position: sticky; top: 4rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; padding-right: 0.2rem; }
+.jobdetail { min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.2rem; }
+ul.plain { list-style: none; margin: 0; padding: 0; }
+.jobrow {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%; text-align: left; margin-bottom: 0.35rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 0.65rem;
+}
+.jobrow.active { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.jobrow .block { display: block; }
+.chiprow { display: flex; flex-wrap: wrap; gap: 0.2rem; justify-content: flex-end; max-width: 8rem; }
+.badge.warn { color: var(--danger); border-color: var(--danger); }
+.badge.good { background: var(--accent); color: var(--accent-text); }
+.detailtabs { display: flex; gap: 0.25rem; margin: 0.9rem 0 0.7rem; border-bottom: 1px solid var(--line); padding-bottom: 0.35rem; flex-wrap: wrap; }
+.dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); margin-left: 0.35rem; }
+.mailreview { margin-bottom: 0.8rem; }
+
+.exrow { margin-bottom: 0.6rem; }
+.exrow .row.top { align-items: center; gap: 0.8rem; }
+.scorepair { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; }
+.exdetail { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--line); display: grid; gap: 0.6rem; }
+
+.points { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.6rem; }
+@media (max-width: 640px) { .points { grid-template-columns: 1fr; } }
+.points label.pro > span, .tagged .pro { color: var(--accent); font-weight: 600; }
+.points label.con > span, .tagged .con { color: var(--danger); font-weight: 600; }
+.points textarea { font: inherit; resize: vertical; }
+.tagged { display: flex; flex-direction: column; gap: 0.1rem; }
+.tagged .pro, .tagged .con { font-weight: 500; }

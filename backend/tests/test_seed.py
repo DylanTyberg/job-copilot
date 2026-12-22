@@ -29,6 +29,25 @@ def test_script_writes_preferences(monkeypatch, capsys):
     assert len(saved.watchlist) == 12 and "senior" in saved.avoidTitleWords
 
 
+def test_seed_includes_search_tuning_fields_without_personal_details():
+    prefs = Preferences(**json.loads(SEED.read_text()))
+    assert prefs.profile and prefs.mustHave and prefs.niceToHave and prefs.avoidKeywords
+    assert "@" not in prefs.profile and "845" not in prefs.profile
+
+
+def test_merge_fills_only_empty_tuning_fields_and_keeps_everything_else(monkeypatch, capsys):
+    store.put_preferences("me", Preferences(
+        targetRoles=["My Own Role"], notes="mine", mustHave=["Rust"], watchlist=[]))
+    monkeypatch.setattr(sys, "argv", ["seed_preferences.py", "--table", "pipeline", "--merge"])
+    runpy.run_path(str(SCRIPT), run_name="__main__")
+    out = capsys.readouterr().out
+    saved = store.get_preferences("me")
+    assert saved.targetRoles == ["My Own Role"] and saved.notes == "mine" and saved.watchlist == []   # untouched
+    assert saved.mustHave == ["Rust"]                                    # you had set this one
+    assert saved.profile.startswith("Recent computer science graduate") and saved.avoidKeywords
+    assert "profile" in out and "mustHave" not in out
+
+
 FACTS_SEED = SEED.parent / "facts.json"
 FACTS_SCRIPT = SCRIPT.parent / "seed_facts.py"
 

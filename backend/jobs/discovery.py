@@ -1,9 +1,9 @@
 """Finds companies and postings the watchlist doesn't cover, using web search restricted to job-board hosts.
 
 Two kinds of finds:
-  * a result on Greenhouse, Lever or Ashby reveals a company board token. The scout then reads that
-    company's whole board, so one hit surfaces every opening there.
-  * a result on other hosts that publish single postings (Workable, SmartRecruiters, ...) becomes a
+  * a result on Greenhouse, Lever, Ashby, Workable or SmartRecruiters reveals a company board token. The scout
+    then reads that company's whole board, so one hit surfaces every opening there.
+  * a result on other hosts that publish single postings (Jobvite, Rippling, ...) becomes a
     posting directly, scored from the page text.
 """
 import hashlib
@@ -31,12 +31,12 @@ WEB_HOSTS = [
     "jobs.gem.com",
     "jobs.polymer.co",
     "workatastartup.com",
-    "builtin.com",
 ]
 GROUPS: list[tuple[str, list[str]]] = [*BOARD_HOSTS.items(), ("web", WEB_HOSTS)]
 
 _TOKEN = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
-_NOT_TOKENS = {"embed", "jobs", "job", "careers", "api", "v1", "boards"}
+_NOT_TOKENS = {"embed", "jobs", "job", "careers", "api", "v1", "boards", "j", "oneclick-ui", "company", "www", "apply"}
+_SMARTRECRUITERS_HOSTS = {"jobs.smartrecruiters.com", "careers.smartrecruiters.com"}
 
 
 @dataclass
@@ -59,6 +59,17 @@ def board_from_url(url: str) -> tuple[str, str] | None:
         ats, token = "lever", segments[0] if segments else ""
     elif host in BOARD_HOSTS["ashby"]:
         ats, token = "ashby", segments[0] if segments else ""
+    elif host == "apply.workable.com":
+        ats, token = "workable", segments[0] if segments else ""
+    elif host.endswith(".workable.com") and host.count(".") == 2:
+        ats, token = "workable", host.split(".")[0]  # old style: acme.workable.com/jobs/123
+    elif host in _SMARTRECRUITERS_HOSTS:
+        ats = "smartrecruiters"
+        # jobs.smartrecruiters.com/Acme/12345-title, or /oneclick-ui/company/Acme/...
+        if segments[:2] == ["oneclick-ui", "company"] and len(segments) > 2:
+            token = segments[2]
+        else:
+            token = segments[0] if segments else ""
     if not ats or token.lower() in _NOT_TOKENS or not _TOKEN.match(token):
         return None
     return ats, token

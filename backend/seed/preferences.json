@@ -100,5 +100,30 @@
     "startup"
   ],
   "maxYearsExperience": 3,
-  "maxPostingAgeDays": 7
+  "maxPostingAgeDays": 7,
+  "profile": "Recent computer science graduate (August 2026) looking for entry-level and early-career roles. Strongest in serverless AWS (Lambda, DynamoDB, API Gateway, CDK), React and TypeScript front ends, Python and Django, and LLM features on Amazon Bedrock. Three AWS certifications. Application security experience from assessing my own AWS platform.",
+  "mustHave": [
+    "AWS",
+    "TypeScript",
+    "React",
+    "Python",
+    "serverless"
+  ],
+  "niceToHave": [
+    "Lambda",
+    "DynamoDB",
+    "Node.js",
+    "Django",
+    "CDK",
+    "Docker",
+    "LLM",
+    "Bedrock",
+    "CI/CD",
+    "REST"
+  ],
+  "avoidKeywords": [
+    "security clearance",
+    "TS/SCI",
+    "public trust"
+  ]
 }

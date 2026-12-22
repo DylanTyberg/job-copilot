@@ -1,8 +1,9 @@
 """DynamoDB access for facts and preferences. Everything is scoped by profileId."""
+import hashlib
 import os
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from functools import lru_cache
 from typing import Any
@@ -14,9 +15,14 @@ from botocore.exceptions import ClientError
 from .models import (
     Application,
     ApplicationInput,
+    AlertJob,
     DiscoveredCompany,
+    Example,
     Fact,
+    Brief,
     FactInput,
+    MailItem,
+    Outreach,
     Posting,
     Preferences,
     ScanStatus,
@@ -30,6 +36,21 @@ SCAN_SORT_KEY = "SCAN"
 DISCOVERED_PREFIX = "DISC#"
 CURSOR_SORT_KEY = "DISCOVERY_CURSOR"
 USAGE_PREFIX = "USAGE#"
+MAIL_PREFIX = "MAIL#"
+BRIEF_PREFIX = "BRIEF#"
+MAX_BRIEFS = 100
+OUTREACH_PREFIX = "OUTREACH#"
+CONTACTS_PREFIX = "CONTACTS#"
+MAX_OUTREACH = 300
+EXAMPLE_PREFIX = "EX#"
+ALERT_PREFIX = "ALERT#"
+LEVEL_PREFIX = "LEVEL#"
+LEVEL_KEEP_DAYS = 45
+MAX_LEVELS = 6000
+MAX_ALERT_JOBS = 400
+ALERT_KEEP_DAYS = 21
+MAX_EXAMPLES = 200
+MAX_MAIL_ITEMS = 300
 APP_PREFIX = "APP#"
 POSTING_TTL_DAYS = 90
 
@@ -256,9 +277,29 @@ def seen_posting_keys(profile_id: str) -> set[str]:
         kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
 
 
-def set_posting_status(profile_id: str, posting_key: str, status: str, app_id: str | None = None) -> Posting | None:
+def delete_posting(profile_id: str, posting_key: str) -> Posting | None:
+    """Removes a role for good: the posting, its outreach drafts and any application tracked from it.
+    Company briefs and the contacts cache are per company, so they stay. Returns None if there was no such role."""
+    posting = get_posting(profile_id, posting_key)
+    if posting is None:
+        return None
+    app_ids = {a.appId for a in list_applications(profile_id) if a.postingKey == posting_key}
+    if posting.appId:
+        app_ids.add(posting.appId)
+    for app_id in app_ids:
+        delete_application(profile_id, app_id)
+    _pipeline_table().delete_item(Key={"profileId": profile_id, "sk": OUTREACH_PREFIX + outreach_id(posting_key)})
+    _postings_table().delete_item(Key={"profileId": profile_id, "postingKey": posting_key})
+    return posting
+
+
+def set_posting_status(profile_id: str, posting_key: str, status: str, app_id: str | None = None,
+                       reason: str | None = None) -> Posting | None:
     values: dict[str, Any] = {":s": status}
     update = "SET #st = :s"
+    if reason is not None:
+        update += ", dismissReason = :r"
+        values[":r"] = reason
     if app_id:
         update += ", appId = :a"
         values[":a"] = app_id
@@ -454,26 +495,399 @@ def dismiss_new_postings(profile_id: str, company_key: str) -> int:
     return count
 
 
-def get_cursor(profile_id: str) -> int:
-    item = _pipeline_table().get_item(Key={"profileId": profile_id, "sk": CURSOR_SORT_KEY}).get("Item")
+ADZUNA_CURSOR_SORT_KEY = "ADZUNA_CURSOR"
+
+
+def get_cursor(profile_id: str, sort_key: str = CURSOR_SORT_KEY) -> int:
+    item = _pipeline_table().get_item(Key={"profileId": profile_id, "sk": sort_key}).get("Item")
     return int(item["position"]) if item else 0
 
 
-def put_cursor(profile_id: str, position: int) -> None:
-    _pipeline_table().put_item(Item={"profileId": profile_id, "sk": CURSOR_SORT_KEY, "position": position})
+def put_cursor(profile_id: str, position: int, sort_key: str = CURSOR_SORT_KEY) -> None:
+    _pipeline_table().put_item(Item={"profileId": profile_id, "sk": sort_key, "position": position})
 
 
-def search_credits_used(profile_id: str, month: str) -> int:
-    item = _pipeline_table().get_item(Key={"profileId": profile_id, "sk": USAGE_PREFIX + month}).get("Item")
+def usage(profile_id: str, bucket: str) -> int:
+    item = _pipeline_table().get_item(Key={"profileId": profile_id, "sk": USAGE_PREFIX + bucket}).get("Item")
     return int(item["credits"]) if item else 0
 
 
-def add_search_credits(profile_id: str, month: str, credits: int) -> int:
-    """Atomically adds to this month's search-credit counter and returns the new total."""
+def add_usage(profile_id: str, bucket: str, amount: int = 1) -> int:
+    """Atomically adds to a named counter (a month of search credits, a day of emails) and returns the total."""
     item = _pipeline_table().update_item(
-        Key={"profileId": profile_id, "sk": USAGE_PREFIX + month},
+        Key={"profileId": profile_id, "sk": USAGE_PREFIX + bucket},
         UpdateExpression="ADD credits :c",
-        ExpressionAttributeValues={":c": credits},
+        ExpressionAttributeValues={":c": amount},
         ReturnValues="UPDATED_NEW",
     )["Attributes"]
     return int(item["credits"])
+
+
+def search_credits_used(profile_id: str, month: str) -> int:
+    return usage(profile_id, month)
+
+
+def add_search_credits(profile_id: str, month: str, credits: int) -> int:
+    return add_usage(profile_id, month, credits)
+
+
+# -------------------------------------------------------------------- mail
+
+def _to_mail(item: dict) -> MailItem:
+    data = _plain(item)
+    for key in ("profileId", "sk"):
+        data.pop(key, None)
+    return MailItem(**data)
+
+
+def get_mail(profile_id: str, mail_id: str) -> MailItem | None:
+    item = _pipeline_table().get_item(Key={"profileId": profile_id, "sk": MAIL_PREFIX + mail_id}).get("Item")
+    return _to_mail(item) if item else None
+
+
+def put_mail(profile_id: str, mail: MailItem) -> None:
+    _pipeline_table().put_item(
+        Item={"profileId": profile_id, "sk": MAIL_PREFIX + mail.mailId, **mail.model_dump(exclude_none=True)}
+    )
+
+
+def list_mail(profile_id: str, status: str | None = None, limit: int = 100) -> list[MailItem]:
+    """Newest first. Ids start with a timestamp, so the sort key order is time order."""
+    table = _pipeline_table()
+    items: list[MailItem] = []
+    kwargs: dict[str, Any] = {
+        "KeyConditionExpression": Key("profileId").eq(profile_id) & Key("sk").begins_with(MAIL_PREFIX),
+        "ScanIndexForward": False,
+    }
+    while True:
+        page = table.query(**kwargs)
+        for raw in page["Items"]:
+            mail = _to_mail(raw)
+            if status is None or mail.status == status:
+                items.append(mail)
+        if len(items) >= limit or "LastEvaluatedKey" not in page:
+            break
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    return items[:limit]
+
+
+def prune_mail(profile_id: str, keep: int = MAX_MAIL_ITEMS) -> int:
+    """Deletes the oldest mail records beyond `keep`. Returns how many were removed."""
+    table = _pipeline_table()
+    keys: list[str] = []
+    kwargs: dict[str, Any] = {
+        "KeyConditionExpression": Key("profileId").eq(profile_id) & Key("sk").begins_with(MAIL_PREFIX),
+        "ProjectionExpression": "sk",
+        "ScanIndexForward": False,
+    }
+    while True:
+        page = table.query(**kwargs)
+        keys += [i["sk"] for i in page["Items"]]
+        if "LastEvaluatedKey" not in page:
+            break
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    extra = keys[keep:]
+    for sk in extra:
+        table.delete_item(Key={"profileId": profile_id, "sk": sk})
+    return len(extra)
+
+
+# ------------------------------------------------------------------- briefs
+
+def brief_id(company: str) -> str:
+    """One brief per company: "Acme, Inc." and "ACME inc" share a record."""
+    slug = re.sub(r"[^a-z0-9]+", "-", company.lower()).strip("-")
+    slug = re.sub(r"-(inc|llc|ltd|corp|co)$", "", slug)
+    return slug[:60] or "company"
+
+
+class BriefLimitReached(Exception):
+    pass
+
+
+def get_brief(profile_id: str, bid: str) -> Brief | None:
+    item = _pipeline_table().get_item(Key={"profileId": profile_id, "sk": BRIEF_PREFIX + bid}).get("Item")
+    if not item:
+        return None
+    data = _plain(item)
+    for key in ("profileId", "sk"):
+        data.pop(key, None)
+    return Brief(**data)
+
+
+def put_brief(profile_id: str, brief: Brief) -> None:
+    _pipeline_table().put_item(Item={"profileId": profile_id, "sk": BRIEF_PREFIX + brief.briefId, **brief.model_dump()})
+
+
+def list_briefs(profile_id: str) -> list[Brief]:
+    """Newest request first."""
+    table = _pipeline_table()
+    out: list[Brief] = []
+    kwargs: dict[str, Any] = {
+        "KeyConditionExpression": Key("profileId").eq(profile_id) & Key("sk").begins_with(BRIEF_PREFIX),
+    }
+    while True:
+        page = table.query(**kwargs)
+        for raw in page["Items"]:
+            data = _plain(raw)
+            for key in ("profileId", "sk"):
+                data.pop(key, None)
+            out.append(Brief(**data))
+        if "LastEvaluatedKey" not in page:
+            break
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    return sorted(out, key=lambda b: b.requestedAt, reverse=True)
+
+
+def delete_brief(profile_id: str, bid: str) -> bool:
+    if get_brief(profile_id, bid) is None:
+        return False
+    _pipeline_table().delete_item(Key={"profileId": profile_id, "sk": BRIEF_PREFIX + bid})
+    return True
+
+
+# ----------------------------------------------------------------- outreach
+
+def outreach_id(posting_key: str) -> str:
+    """One outreach record per posting. Posting keys contain colons and URLs, so the id is a hash."""
+    return hashlib.sha1(posting_key.encode()).hexdigest()[:16]
+
+
+def get_outreach(profile_id: str, oid: str) -> Outreach | None:
+    item = _pipeline_table().get_item(Key={"profileId": profile_id, "sk": OUTREACH_PREFIX + oid}).get("Item")
+    if not item:
+        return None
+    data = _plain(item)
+    for key in ("profileId", "sk"):
+        data.pop(key, None)
+    return Outreach(**data)
+
+
+def put_outreach(profile_id: str, record: Outreach) -> None:
+    _pipeline_table().put_item(
+        Item={"profileId": profile_id, "sk": OUTREACH_PREFIX + record.outreachId, **record.model_dump()}
+    )
+
+
+def list_outreach(profile_id: str, handled: str | None = None) -> list[Outreach]:
+    """Newest request first."""
+    table = _pipeline_table()
+    out: list[Outreach] = []
+    kwargs: dict[str, Any] = {
+        "KeyConditionExpression": Key("profileId").eq(profile_id) & Key("sk").begins_with(OUTREACH_PREFIX),
+    }
+    while True:
+        page = table.query(**kwargs)
+        for raw in page["Items"]:
+            data = _plain(raw)
+            for key in ("profileId", "sk"):
+                data.pop(key, None)
+            record = Outreach(**data)
+            if handled is None or record.handled == handled:
+                out.append(record)
+        if "LastEvaluatedKey" not in page:
+            break
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    return sorted(out, key=lambda r: r.requestedAt, reverse=True)
+
+
+def prune_outreach(profile_id: str, keep: int | None = None) -> int:
+    """Deletes the oldest records beyond `keep`, preferring ones you already handled. Returns how many went."""
+    keep = MAX_OUTREACH if keep is None else keep
+    records = list_outreach(profile_id)
+    if len(records) <= keep:
+        return 0
+    # Unhandled drafts last, so they survive; within a group, oldest first.
+    doomed = sorted(records, key=lambda r: (r.handled == "new", r.requestedAt))[: len(records) - keep]
+    for record in doomed:
+        _pipeline_table().delete_item(Key={"profileId": profile_id, "sk": OUTREACH_PREFIX + record.outreachId})
+    return len(doomed)
+
+
+def get_contacts_cache(profile_id: str, company_slug: str) -> dict | None:
+    """Contacts found earlier for a company, so several roles there cost one lookup."""
+    item = _pipeline_table().get_item(Key={"profileId": profile_id, "sk": CONTACTS_PREFIX + company_slug}).get("Item")
+    return _plain(item) if item else None
+
+
+def put_contacts_cache(profile_id: str, company_slug: str, contacts: list[dict], source: str,
+                       warnings: list[str], hunter_tried: bool = False) -> None:
+    _pipeline_table().put_item(Item={
+        "profileId": profile_id, "sk": CONTACTS_PREFIX + company_slug,
+        "contacts": contacts, "source": source, "warnings": warnings, "hunterTried": hunter_tried,
+        "fetchedAt": _now(),
+    })
+
+
+# ----------------------------------------------------------------- examples
+
+class ExampleLimitReached(Exception):
+    pass
+
+
+def example_id(key: str) -> str:
+    return hashlib.sha1(key.encode()).hexdigest()[:16]
+
+
+def _to_example(item: dict) -> Example:
+    data = _plain(item)
+    for key in ("profileId", "sk"):
+        data.pop(key, None)
+    return Example(**data)
+
+
+def get_example(profile_id: str, eid: str) -> Example | None:
+    item = _pipeline_table().get_item(Key={"profileId": profile_id, "sk": EXAMPLE_PREFIX + eid}).get("Item")
+    return _to_example(item) if item else None
+
+
+def put_example(profile_id: str, example: Example) -> None:
+    _pipeline_table().put_item(Item={"profileId": profile_id, "sk": EXAMPLE_PREFIX + example.exampleId, **example.model_dump()})
+
+
+def list_examples(profile_id: str) -> list[Example]:
+    """Newest first."""
+    table = _pipeline_table()
+    out: list[Example] = []
+    kwargs: dict[str, Any] = {
+        "KeyConditionExpression": Key("profileId").eq(profile_id) & Key("sk").begins_with(EXAMPLE_PREFIX),
+    }
+    while True:
+        page = table.query(**kwargs)
+        out += [_to_example(i) for i in page["Items"]]
+        if "LastEvaluatedKey" not in page:
+            break
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    return sorted(out, key=lambda e: e.createdAt, reverse=True)
+
+
+def delete_example(profile_id: str, eid: str) -> bool:
+    try:
+        _pipeline_table().delete_item(
+            Key={"profileId": profile_id, "sk": EXAMPLE_PREFIX + eid},
+            ConditionExpression="attribute_exists(sk)",
+        )
+        return True
+    except ClientError as error:
+        if error.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            return False
+        raise
+
+
+# ------------------------------------------------------------------- alerts
+
+def _alert_sk(key: str) -> str:
+    return ALERT_PREFIX + hashlib.sha1(key.encode()).hexdigest()[:16]
+
+
+def put_alert_jobs(profile_id: str, jobs: list[AlertJob]) -> int:
+    """Saves roles from an alert email, skipping ones already waiting. Returns how many were new."""
+    table = _pipeline_table()
+    added = 0
+    for job in jobs:
+        try:
+            table.put_item(
+                Item={"profileId": profile_id, "sk": _alert_sk(job.key), **job.model_dump(exclude_none=True)},
+                ConditionExpression="attribute_not_exists(sk)",
+            )
+            added += 1
+        except ClientError as error:
+            if error.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
+    return added
+
+
+def list_alert_jobs(profile_id: str) -> list[AlertJob]:
+    """Oldest first, so what has waited longest is looked at first."""
+    table = _pipeline_table()
+    out: list[AlertJob] = []
+    kwargs: dict[str, Any] = {
+        "KeyConditionExpression": Key("profileId").eq(profile_id) & Key("sk").begins_with(ALERT_PREFIX),
+    }
+    while True:
+        page = table.query(**kwargs)
+        for item in page["Items"]:
+            data = _plain(item)
+            for key in ("profileId", "sk"):
+                data.pop(key, None)
+            out.append(AlertJob(**data))
+        if "LastEvaluatedKey" not in page:
+            break
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    return sorted(out, key=lambda a: a.receivedAt)
+
+
+def delete_alert_job(profile_id: str, key: str) -> None:
+    _pipeline_table().delete_item(Key={"profileId": profile_id, "sk": _alert_sk(key)})
+
+
+def prune_alert_jobs(profile_id: str) -> int:
+    """Drops roles that waited more than ALERT_KEEP_DAYS, and the oldest beyond MAX_ALERT_JOBS."""
+    jobs = list_alert_jobs(profile_id)
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=ALERT_KEEP_DAYS)).isoformat(timespec="seconds").replace("+00:00", "Z")
+    doomed = [j for j in jobs if j.receivedAt and j.receivedAt < cutoff]
+    doomed += [j for j in jobs if j not in doomed][: max(0, len(jobs) - len(doomed) - MAX_ALERT_JOBS)]
+    for job in doomed:
+        delete_alert_job(profile_id, job.key)
+    return len(doomed)
+
+
+# ------------------------------------------------------------ entry-level cache
+
+def _level_sk(key: str) -> str:
+    return LEVEL_PREFIX + hashlib.sha1(key.encode()).hexdigest()[:20]
+
+
+def put_levels(profile_id: str, levels: dict[str, dict]) -> None:
+    """Saves how open each role is to new graduates, by posting key, so a role is judged once.
+    Each value holds label, years (or None), note and source."""
+    if not levels:
+        return
+    now = _now()
+    with _pipeline_table().batch_writer(overwrite_by_pkeys=["profileId", "sk"]) as writer:
+        for key, value in levels.items():
+            item = {"profileId": profile_id, "sk": _level_sk(key), "jobKey": key, "at": now,
+                    **{k: v for k, v in value.items() if v is not None}}
+            writer.put_item(Item=item)
+
+
+def get_levels(profile_id: str) -> dict[str, dict]:
+    """Every saved judgement, by posting key."""
+    table = _pipeline_table()
+    found: dict[str, dict] = {}
+    kwargs: dict[str, Any] = {"KeyConditionExpression": Key("profileId").eq(profile_id) & Key("sk").begins_with(LEVEL_PREFIX)}
+    while True:
+        page = table.query(**kwargs)
+        for item in page["Items"]:
+            data = _plain(item)
+            found[data["jobKey"]] = {k: data.get(k) for k in ("label", "years", "note", "source", "at")}
+        if "LastEvaluatedKey" not in page:
+            break
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    return found
+
+
+def prune_levels(profile_id: str) -> int:
+    """Drops judgements older than LEVEL_KEEP_DAYS, and the oldest beyond MAX_LEVELS."""
+    table = _pipeline_table()
+    rows: list[tuple[str, str]] = []
+    kwargs: dict[str, Any] = {
+        "KeyConditionExpression": Key("profileId").eq(profile_id) & Key("sk").begins_with(LEVEL_PREFIX),
+        "ProjectionExpression": "sk, #at",
+        "ExpressionAttributeNames": {"#at": "at"},
+    }
+    while True:
+        page = table.query(**kwargs)
+        rows += [(item["sk"], item.get("at", "")) for item in page["Items"]]
+        if "LastEvaluatedKey" not in page:
+            break
+        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=LEVEL_KEEP_DAYS)).isoformat(timespec="seconds").replace("+00:00", "Z")
+    rows.sort(key=lambda r: r[1])
+    old = [r for r in rows if r[1] < cutoff]
+    rest = [r for r in rows if r[1] >= cutoff]
+    doomed = old + rest[: max(0, len(rest) - MAX_LEVELS)]
+    with table.batch_writer() as writer:
+        for sk, _ in doomed:
+            writer.delete_item(Key={"profileId": profile_id, "sk": sk})
+    return len(doomed)

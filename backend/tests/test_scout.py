@@ -1,7 +1,7 @@
 import boto3
 import pytest
 
-from app import store
+from app import spend, store
 from app.models import FactInput, Preferences, WatchCompany
 from jobs import ats, scout, scoring
 
@@ -32,10 +32,11 @@ def fake_get(url):
 
 
 class FakeBedrock:
-    def __init__(self, fact_id, fail_for=()):
+    def __init__(self, fact_id, fail_for=(), usage=None):
         self.fact_id = fact_id
         self.fail_for = fail_for
         self.prompts = []
+        self.usage = usage
 
     def converse(self, **kwargs):
         prompt = kwargs["messages"][0]["content"][0]["text"]
@@ -47,7 +48,10 @@ class FakeBedrock:
             "score": score, "summary": "Fits.", "concerns": [], "dealBreaker": False,
             "reasons": [{"text": "Built serverless AWS apps.", "factIds": [self.fact_id]}],
         }
-        return {"output": {"message": {"content": [{"toolUse": {"name": scoring.TOOL_NAME, "input": data}}]}}}
+        response = {"output": {"message": {"content": [{"toolUse": {"name": scoring.TOOL_NAME, "input": data}}]}}}
+        if self.usage:
+            response["usage"] = self.usage
+        return response
 
 
 @pytest.fixture
@@ -57,6 +61,8 @@ def seeded():
         "me",
         Preferences(
             targetRoles=["Software Engineer"], locations=["New York, NY"], avoidTitleWords=["senior"],
+            perCompany=5,  # most tests use one board with several roles; the one-per-company default has its own tests
+            levelCheck=False,  # the entry-level check has its own tests; here it would add model calls to every count
             watchlist=[
                 WatchCompany(name="Acme", ats="greenhouse", boardToken="acme"),
                 WatchCompany(name="Ghost", ats="lever", boardToken="missing"),
@@ -85,6 +91,16 @@ def test_scan_filters_scores_saves_and_reports(seeded):
     top = postings[0]
     assert top.status == "new" and top.reasons[0].factIds == [seeded.factId] and top.url == "https://boards.example/4"
     assert store.get_scan("me").state == "done"
+    # The funnel says where the other two went, and the most common dropped titles and places.
+    assert status.funnel == {"location": 1, "age": 0, "title": 0, "avoid": 1, "seen": 0, "queue_boards": 2, "queue_alerts": 0, "queue_adzuna": 0, "queue_web": 0, "queue_companies": 1}
+    assert status.dropped["location"] == ["Dublin"] and status.dropped["avoid"] == ["Senior Software Engineer"]
+    assert store.get_scan("me").funnel["avoid"] == 1
+
+
+def test_seen_roles_are_counted_in_the_funnel(seeded):
+    scout.run("me", get=fake_get, client=FakeBedrock(seeded.factId), model_id="m", **NO_SEARCH)
+    again = scout.run("me", get=fake_get, client=FakeBedrock(seeded.factId), model_id="m", **NO_SEARCH)
+    assert again.funnel["seen"] == 2 and again.candidates == 0
 
 
 def test_second_scan_skips_postings_it_has_already_scored(seeded):
@@ -108,7 +124,7 @@ def test_cap_scores_only_the_newest(seeded, monkeypatch):
     status = scout.run("me", get=fake_get, client=FakeBedrock(seeded.factId), model_id="m", **NO_SEARCH)
     assert status.scored == 1
     assert [p.postingKey for p in store.list_postings("me")] == ["greenhouse:acme:4"]
-    assert any("1 more matching roles were not looked at" in w for w in status.warnings)
+    assert any("1 more matching roles were not scored" in w for w in status.warnings)
 
 
 def test_empty_watchlist_and_empty_fact_bank_are_explained():
@@ -226,6 +242,9 @@ def test_a_systemic_model_error_is_shown_and_stops_the_scan_early(seeded, monkey
     jobs = {"jobs": [{"id": i, "title": "Software Engineer", "absolute_url": f"https://b.example/{i}",
                       "location": {"name": "New York, NY"}} for i in range(40)]}
     monkeypatch.setattr(scout, "STOP_AFTER_FAILURES", 8)
+    prefs = store.get_preferences("me")
+    prefs.perCompany = 10  # one big board, so the per-company cap would hide the failures
+    store.put_preferences("me", prefs)
 
     def get(url):
         return jobs if url.endswith("/boards/acme/jobs") else {"content": "x"}
@@ -236,7 +255,7 @@ def test_a_systemic_model_error_is_shown_and_stops_the_scan_early(seeded, monkey
     first = status.warnings[0]
     assert "could not be scored" in first and "on-demand throughput" in first and "ValidationException" in first
     assert any("Stopped scoring" in w for w in status.warnings)
-    assert any("not looked at" in w for w in status.warnings)
+    assert any("not scored" in w for w in status.warnings)
     assert store.list_postings("me") == []
 
 
@@ -260,3 +279,160 @@ def test_old_postings_are_ignored_and_not_saved(seeded):
     status = scout.run("me", get=get, client=FakeBedrock(seeded.factId), model_id="m", **NO_SEARCH)
     assert status.postingsSeen == 2 and status.candidates == 1 and status.scored == 1
     assert [p.postingKey for p in store.list_postings("me")] == ["greenhouse:acme:1"]
+
+
+def test_zero_discovery_queries_means_no_searches_and_no_warning(monkeypatch):
+    monkeypatch.setattr(scout, "DISCOVERY_QUERIES_PER_RUN", 0)
+    calls = []
+    prefs = Preferences(targetRoles=["Full-Stack Engineer"], locations=["Remote (US)"])
+    status = scout.ScanStatus(state="running", startedAt="t")
+    found = scout._discover("me", prefs, status, {}, set(), lambda: "key",
+                            lambda *a, **k: calls.append(a) or {"results": []})
+    assert found == [] and calls == [] and status.warnings == [] and status.searches == 0
+
+
+# ----------------------------------------------------- weighting, funnel, spend
+
+def board(titles, description="Build things on AWS."):
+    """A fake get() serving one Greenhouse board whose jobs have the given (title, first_published) pairs."""
+    listing = {"jobs": [{"id": i + 1, "title": t, "absolute_url": f"https://b.example/{i + 1}",
+                         "location": {"name": "New York, NY"}, "first_published": when}
+                        for i, (t, when) in enumerate(titles)]}
+
+    def get(url):
+        if url.endswith("/boards/acme/jobs"):
+            return listing
+        if "/boards/acme/jobs/" in url:
+            text = description(url) if callable(description) else description
+            return {"content": f"&lt;p&gt;{text}&lt;/p&gt;"}
+        raise ats.BoardError("board not found (check the board token)")
+
+    return get
+
+
+@pytest.fixture
+def prefs_with(seeded):
+    def make(**changes):
+        prefs = store.get_preferences("me")
+        prefs.watchlist = [WatchCompany(name="Acme", ats="greenhouse", boardToken="acme")]
+        for key, value in changes.items():
+            setattr(prefs, key, value)
+        store.put_preferences("me", prefs)
+        return prefs
+    return make
+
+
+def test_points_decide_who_gets_the_single_scoring_call(seeded, prefs_with, monkeypatch):
+    prefs_with()
+    monkeypatch.setattr(scout, "MAX_SCORED_PER_RUN", 1)
+    get = board([("Software Engineer", "2026-12-17T00:00:00Z"), ("Junior Software Engineer", "2026-12-02T00:00:00Z")])
+    bedrock = FakeBedrock(seeded.factId)
+    scout.run("me", get=get, client=bedrock, model_id="m", **NO_SEARCH)
+    assert [p.title for p in store.list_postings("me")] == ["Junior Software Engineer"]
+    assert "Junior Software Engineer" in bedrock.prompts[0]
+
+
+def test_skills_in_the_description_break_ties_between_titles(seeded, prefs_with, monkeypatch):
+    prefs_with(mustHave=["python"])
+    monkeypatch.setattr(scout, "MAX_SCORED_PER_RUN", 1)
+    get = board([("Software Engineer", "2026-12-05T00:00:00Z"), ("Software Engineer, Data", "2026-12-05T00:00:00Z")],
+                description=lambda url: "We use Python." if url.endswith("/2") else "We use Go.")
+    scout.run("me", get=get, client=FakeBedrock(seeded.factId), model_id="m", **NO_SEARCH)
+    [saved] = store.list_postings("me")
+    assert saved.title == "Software Engineer, Data"
+    assert saved.points > 0 and any("must-have: python" in s for s in saved.signals)
+
+
+def test_avoid_keywords_skip_postings_without_a_model_call(seeded, prefs_with):
+    prefs_with(avoidKeywords=["security clearance"])
+    get = board([("Software Engineer", "2026-12-17T00:00:00Z")], description="Active security clearance required.")
+    bedrock = FakeBedrock(seeded.factId)
+    status = scout.run("me", get=get, client=bedrock, model_id="m", **NO_SEARCH)
+    assert status.skipped == 1 and status.scored == 0 and bedrock.prompts == []
+    [saved] = store.list_postings("me", "dismissed")
+    assert 'mentions "security clearance"' in saved.summary
+
+
+def test_one_company_cannot_use_the_whole_budget(seeded, prefs_with, monkeypatch):
+    prefs_with(perCompany=2)
+    get = board([(f"Software Engineer {n}", "2026-12-17T00:00:00Z") for n in "ABCDEF"])
+    status = scout.run("me", get=get, client=FakeBedrock(seeded.factId), model_id="m", **NO_SEARCH)
+    assert status.scored == 2
+    assert any("4 more matching roles were not scored" in w for w in status.warnings)
+
+
+def test_only_the_best_pool_has_its_descriptions_read(seeded, prefs_with, monkeypatch):
+    prefs_with(perCompany=10)
+    monkeypatch.setattr(scout, "MAX_SCORED_PER_RUN", 1)
+    monkeypatch.setattr(scout, "POOL_MULTIPLIER", 2)
+    fetched = []
+    get = board([(f"Software Engineer {n}", "2026-12-17T00:00:00Z") for n in "ABCDE"])
+
+    def spying(url):
+        if "/boards/acme/jobs/" in url:
+            fetched.append(url)
+        return get(url)
+
+    scout.run("me", get=spying, client=FakeBedrock(seeded.factId), model_id="m", **NO_SEARCH)
+    assert len(fetched) == 2   # a pool of 2x the cap, not all five
+
+
+USAGE = {"inputTokens": 3000, "outputTokens": 500}   # $0.009 + $0.0075 = $0.0165 with the default prices
+
+
+def test_scans_record_what_they_spend(seeded, prefs_with, monkeypatch):
+    prefs_with()
+    monkeypatch.setenv("MODEL_MONTHLY_BUDGET_USD", "0")   # no limit
+    status = scout.run("me", get=fake_get, client=FakeBedrock(seeded.factId, usage=USAGE), model_id="m", **NO_SEARCH)
+    assert status.scored == 2 and status.spentMicros == 2 * 16_500
+    assert spend.month_spent_micros("me") == 33_000
+
+
+def test_the_scan_stops_at_the_monthly_budget(seeded, prefs_with, monkeypatch):
+    prefs_with()
+    monkeypatch.setenv("MODEL_MONTHLY_BUDGET_USD", "0.02")
+    bedrock = FakeBedrock(seeded.factId, usage=USAGE)
+    status = scout.run("me", get=fake_get, client=bedrock, model_id="m", **NO_SEARCH)
+    assert status.scored == 1 and len(bedrock.prompts) == 1
+    assert any("model budget of $0.02 is used up" in w for w in status.warnings)
+    # the next scan, same month, starts with no room and makes no calls
+    again = FakeBedrock(seeded.factId, usage=USAGE)
+    status = scout.run("me", get=fake_get, client=again, model_id="m", **NO_SEARCH)
+    assert again.prompts == [] and any("model budget" in w for w in status.warnings)
+
+
+def test_failed_calls_that_used_tokens_still_count(seeded, prefs_with, monkeypatch):
+    prefs_with()
+    monkeypatch.setenv("MODEL_MONTHLY_BUDGET_USD", "0")
+
+    class Garbled(FakeBedrock):
+        def converse(self, **kwargs):
+            return {"output": {"message": {"content": [{"text": "sorry"}]}}, "usage": USAGE}
+
+    status = scout.run("me", get=fake_get, client=Garbled(seeded.factId), model_id="m", **NO_SEARCH)
+    assert status.scored == 0 and status.spentMicros == 2 * 16_500
+
+
+def test_scan_status_includes_the_months_spend(client, auth, seeded, prefs_with, monkeypatch):
+    prefs_with()
+    monkeypatch.setenv("MODEL_MONTHLY_BUDGET_USD", "10")
+    scout.run("me", get=fake_get, client=FakeBedrock(seeded.factId, usage=USAGE), model_id="m", **NO_SEARCH)
+    body = client.get("/api/scan", headers=auth()).json()
+    assert body["monthSpentMicros"] == 33_000 and body["monthBudgetMicros"] == 10_000_000 and body["spentMicros"] == 33_000
+
+
+def test_by_default_only_a_companys_best_role_is_scored_and_the_rest_wait(seeded, prefs_with):
+    prefs_with(perCompany=1)
+    get = board([("Software Engineer", "2026-12-17T00:00:00Z"), ("Junior Software Engineer", "2026-12-02T00:00:00Z"),
+                 ("Software Engineer, Platform", "2026-12-17T00:00:00Z")])
+    status = scout.run("me", get=get, client=FakeBedrock(seeded.factId), model_id="m", **NO_SEARCH)
+    assert status.scored == 1
+    assert status.funnel["queue_companies"] == 1
+    assert any("2 more matching roles were not scored" in w for w in status.warnings)
+    [saved] = store.list_postings("me")
+    assert saved.title == "Junior Software Engineer"      # the title boost makes it this company's best role
+
+    # The next scan scores the best of what is left, so the company's other roles are not lost.
+    status = scout.run("me", get=get, client=FakeBedrock(seeded.factId), model_id="m", **NO_SEARCH)
+    assert status.scored == 1
+    assert len(store.list_postings("me")) == 2

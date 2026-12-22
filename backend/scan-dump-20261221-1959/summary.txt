@@ -1,0 +1,1011 @@
+SCAN DUMP
+
+Preferences
+{
+ "targetRoles": [
+  "Software Engineer",
+  "Full Stack Engineer",
+  "Backend Engineer",
+  "Cloud Engineer",
+  "Platform Engineer",
+  "AI Engineer"
+ ],
+ "locations": [
+  "New York, NY"
+ ],
+ "remotePreference": "any",
+ "minSalary": null,
+ "dealBreakers": [
+  "Requires 5 or more years of professional experience",
+  "Requires an active US security clearance"
+ ],
+ "avoidTitleWords": [
+  "senior",
+  "sr",
+  "staff",
+  "principal",
+  "lead",
+  "manager",
+  "director",
+  "head",
+  "vp",
+  "intern",
+  "internship"
+ ],
+ "broadTitles": true,
+ "boardShare": 60,
+ "perCompany": 1,
+ "levelCheck": true,
+ "maxYearsExperience": null,
+ "maxPostingAgeDays": 7,
+ "discoveryKeywords": [
+  "entry level",
+  "new grad"
+ ],
+ "mustHave": [
+  "AWS",
+  "TypeScript",
+  "React",
+  "Python",
+  "serverless"
+ ],
+ "niceToHave": [
+  "Lambda",
+  "DynamoDB",
+  "Node.js",
+  "Django",
+  "CDK",
+  "Docker",
+  "LLM",
+  "Bedrock",
+  "CI/CD",
+  "REST"
+ ],
+ "avoidKeywords": [],
+ "weights": {
+  "titleBoosts": [
+   {
+    "word": "junior",
+    "points": 30
+   },
+   {
+    "word": "entry level",
+    "points": 30
+   },
+   {
+    "word": "new grad",
+    "points": 30
+   },
+   {
+    "word": "early career",
+    "points": 25
+   },
+   {
+    "word": "associate",
+    "points": 15
+   },
+   {
+    "word": "engineer i",
+    "points": 15
+   },
+   {
+    "word": "engineer 1",
+    "points": 15
+   }
+  ],
+  "targetRole": 15,
+  "mustHaveEach": 6,
+  "mustHaveMax": 24,
+  "niceToHaveEach": 2,
+  "niceToHaveMax": 8,
+  "posted2Days": 10,
+  "posted4Days": 5,
+  "watchlist": 5,
+  "levelOpen": 25,
+  "levelClosed": 25
+ },
+ "profile": "Recent computer science graduate (August 2026) looking for entry-level and early-career roles. Strongest in serverless AWS (Lambda, DynamoDB, API Gateway, CDK), React and TypeScript front ends, Python and Django, and LLM features on Amazon Bedrock. Three AWS certifications. Application security experience from assessing my own AWS platform.",
+ "outreachAuto": true,
+ "outreachMinScore": 70,
+ "outreachStyle": "",
+ "signature": "",
+ "watchlist": [
+  {
+   "name": "Stripe",
+   "ats": "greenhouse",
+   "boardToken": "stripe"
+  },
+  {
+   "name": "Datadog",
+   "ats": "greenhouse",
+   "boardToken": "datadog"
+  },
+  {
+   "name": "MongoDB",
+   "ats": "greenhouse",
+   "boardToken": "mongodb"
+  },
+  {
+   "name": "Cloudflare",
+   "ats": "greenhouse",
+   "boardToken": "cloudflare"
+  },
+  {
+   "name": "Anthropic",
+   "ats": "greenhouse",
+   "boardToken": "anthropic"
+  },
+  {
+   "name": "Squarespace",
+   "ats": "greenhouse",
+   "boardToken": "squarespace"
+  },
+  {
+   "name": "Palantir",
+   "ats": "lever",
+   "boardToken": "palantir"
+  },
+  {
+   "name": "Spotify",
+   "ats": "lever",
+   "boardToken": "spotify"
+  },
+  {
+   "name": "Ramp",
+   "ats": "ashby",
+   "boardToken": "ramp"
+  },
+  {
+   "name": "Notion",
+   "ats": "ashby",
+   "boardToken": "notion"
+  },
+  {
+   "name": "OpenAI",
+   "ats": "ashby",
+   "boardToken": "openai"
+  },
+  {
+   "name": "Vanta",
+   "ats": "ashby",
+   "boardToken": "vanta"
+  },
+  {
+   "name": "Jobgether",
+   "ats": "lever",
+   "boardToken": "jobgether"
+  },
+  {
+   "name": "Samsara",
+   "ats": "greenhouse",
+   "boardToken": "samsara"
+  },
+  {
+   "name": "Rocket Money",
+   "ats": "greenhouse",
+   "boardToken": "truebill"
+  },
+  {
+   "name": "CLEAR - Corporate",
+   "ats": "greenhouse",
+   "boardToken": "clear"
+  },
+  {
+   "name": "GitLab",
+   "ats": "greenhouse",
+   "boardToken": "gitlab"
+  },
+  {
+   "name": "Edra",
+   "ats": "ashby",
+   "boardToken": "edra"
+  },
+  {
+   "name": "Justworks",
+   "ats": "greenhouse",
+   "boardToken": "justworks"
+  },
+  {
+   "name": "Brigit",
+   "ats": "ashby",
+   "boardToken": "brigit"
+  },
+  {
+   "name": "DoiT",
+   "ats": "greenhouse",
+   "boardToken": "doitintl"
+  },
+  {
+   "name": "Etude",
+   "ats": "ashby",
+   "boardToken": "etude"
+  },
+  {
+   "name": "Fueled",
+   "ats": "greenhouse",
+   "boardToken": "fueledcareers"
+  },
+  {
+   "name": "Elevenlabs",
+   "ats": "ashby",
+   "boardToken": "elevenlabs"
+  },
+  {
+   "name": "Firstwork",
+   "ats": "ashby",
+   "boardToken": "firstwork"
+  },
+  {
+   "name": "Harvey",
+   "ats": "ashby",
+   "boardToken": "harvey"
+  },
+  {
+   "name": "Job Corp",
+   "ats": "greenhouse",
+   "boardToken": "jobcorpsandbox"
+  },
+  {
+   "name": "Crosscountry Consulting",
+   "ats": "lever",
+   "boardToken": "crosscountry-consulting"
+  },
+  {
+   "name": "Pinwheel",
+   "ats": "greenhouse",
+   "boardToken": "pinwheelapi"
+  },
+  {
+   "name": "Robinhood",
+   "ats": "greenhouse",
+   "boardToken": "robinhood"
+  },
+  {
+   "name": "Vercel",
+   "ats": "greenhouse",
+   "boardToken": "vercel"
+  },
+  {
+   "name": "Airbnb",
+   "ats": "greenhouse",
+   "boardToken": "airbnb"
+  },
+  {
+   "name": "Databricks",
+   "ats": "greenhouse",
+   "boardToken": "databricks"
+  },
+  {
+   "name": "Coinbase",
+   "ats": "greenhouse",
+   "boardToken": "coinbase"
+  },
+  {
+   "name": "Pinterest",
+   "ats": "greenhouse",
+   "boardToken": "pinterest"
+  },
+  {
+   "name": "Reddit",
+   "ats": "greenhouse",
+   "boardToken": "reddit"
+  },
+  {
+   "name": "Lyft",
+   "ats": "greenhouse",
+   "boardToken": "lyft"
+  },
+  {
+   "name": "Dropbox",
+   "ats": "greenhouse",
+   "boardToken": "dropbox"
+  },
+  {
+   "name": "Twilio",
+   "ats": "greenhouse",
+   "boardToken": "twilio"
+  },
+  {
+   "name": "Okta",
+   "ats": "greenhouse",
+   "boardToken": "okta"
+  },
+  {
+   "name": "Instacart",
+   "ats": "greenhouse",
+   "boardToken": "instacart"
+  },
+  {
+   "name": "DoorDash",
+   "ats": "greenhouse",
+   "boardToken": "doordashusa"
+  },
+  {
+   "name": "Figma",
+   "ats": "greenhouse",
+   "boardToken": "figma"
+  },
+  {
+   "name": "Roblox",
+   "ats": "greenhouse",
+   "boardToken": "roblox"
+  },
+  {
+   "name": "Epic Games",
+   "ats": "greenhouse",
+   "boardToken": "epicgames"
+  },
+  {
+   "name": "Riot Games",
+   "ats": "greenhouse",
+   "boardToken": "riotgames"
+  },
+  {
+   "name": "Twitch",
+   "ats": "greenhouse",
+   "boardToken": "twitch"
+  },
+  {
+   "name": "Toast",
+   "ats": "greenhouse",
+   "boardToken": "toast"
+  },
+  {
+   "name": "Affirm",
+   "ats": "greenhouse",
+   "boardToken": "affirm"
+  },
+  {
+   "name": "Asana",
+   "ats": "greenhouse",
+   "boardToken": "asana"
+  },
+  {
+   "name": "Snowflake",
+   "ats": "ashby",
+   "boardToken": "snowflake"
+  },
+  {
+   "name": "Elastic",
+   "ats": "greenhouse",
+   "boardToken": "elastic"
+  },
+  {
+   "name": "PagerDuty",
+   "ats": "greenhouse",
+   "boardToken": "pagerduty"
+  },
+  {
+   "name": "Rubrik",
+   "ats": "greenhouse",
+   "boardToken": "rubrik"
+  },
+  {
+   "name": "Chime",
+   "ats": "greenhouse",
+   "boardToken": "chime"
+  },
+  {
+   "name": "Brex",
+   "ats": "greenhouse",
+   "boardToken": "brex"
+  },
+  {
+   "name": "Gusto",
+   "ats": "greenhouse",
+   "boardToken": "gusto"
+  },
+  {
+   "name": "Webflow",
+   "ats": "greenhouse",
+   "boardToken": "webflow"
+  },
+  {
+   "name": "Mixpanel",
+   "ats": "greenhouse",
+   "boardToken": "mixpanel"
+  },
+  {
+   "name": "Fastly",
+   "ats": "greenhouse",
+   "boardToken": "fastly"
+  },
+  {
+   "name": "New Relic",
+   "ats": "greenhouse",
+   "boardToken": "newrelic"
+  },
+  {
+   "name": "Braze",
+   "ats": "greenhouse",
+   "boardToken": "braze"
+  },
+  {
+   "name": "Carta",
+   "ats": "greenhouse",
+   "boardToken": "carta"
+  },
+  {
+   "name": "Betterment",
+   "ats": "greenhouse",
+   "boardToken": "betterment"
+  },
+  {
+   "name": "Duolingo",
+   "ats": "greenhouse",
+   "boardToken": "duolingo"
+  },
+  {
+   "name": "Scale AI",
+   "ats": "greenhouse",
+   "boardToken": "scaleai"
+  },
+  {
+   "name": "Anduril",
+   "ats": "greenhouse",
+   "boardToken": "andurilindustries"
+  },
+  {
+   "name": "Verkada",
+   "ats": "greenhouse",
+   "boardToken": "verkada"
+  },
+  {
+   "name": "Fivetran",
+   "ats": "greenhouse",
+   "boardToken": "fivetran"
+  },
+  {
+   "name": "Airtable",
+   "ats": "greenhouse",
+   "boardToken": "airtable"
+  },
+  {
+   "name": "Flexport",
+   "ats": "greenhouse",
+   "boardToken": "flexport"
+  },
+  {
+   "name": "Faire",
+   "ats": "greenhouse",
+   "boardToken": "faire"
+  },
+  {
+   "name": "Intercom",
+   "ats": "greenhouse",
+   "boardToken": "intercom"
+  },
+  {
+   "name": "Calendly",
+   "ats": "greenhouse",
+   "boardToken": "calendly"
+  },
+  {
+   "name": "Oscar Health",
+   "ats": "greenhouse",
+   "boardToken": "oscar"
+  },
+  {
+   "name": "Cockroach Labs",
+   "ats": "greenhouse",
+   "boardToken": "cockroachlabs"
+  },
+  {
+   "name": "LaunchDarkly",
+   "ats": "greenhouse",
+   "boardToken": "launchdarkly"
+  },
+  {
+   "name": "CircleCI",
+   "ats": "greenhouse",
+   "boardToken": "circleci"
+  },
+  {
+   "name": "Coursera",
+   "ats": "greenhouse",
+   "boardToken": "coursera"
+  },
+  {
+   "name": "SeatGeek",
+   "ats": "greenhouse",
+   "boardToken": "seatgeek"
+  },
+  {
+   "name": "BuzzFeed",
+   "ats": "greenhouse",
+   "boardToken": "buzzfeed"
+  },
+  {
+   "name": "Zocdoc",
+   "ats": "greenhouse",
+   "boardToken": "zocdoc"
+  },
+  {
+   "name": "Flatiron Health",
+   "ats": "greenhouse",
+   "boardToken": "flatironhealth"
+  },
+  {
+   "name": "Yext",
+   "ats": "greenhouse",
+   "boardToken": "yext"
+  },
+  {
+   "name": "Kickstarter",
+   "ats": "greenhouse",
+   "boardToken": "kickstarter"
+  },
+  {
+   "name": "Vox Media",
+   "ats": "greenhouse",
+   "boardToken": "voxmedia"
+  },
+  {
+   "name": "DigitalOcean",
+   "ats": "greenhouse",
+   "boardToken": "digitalocean98"
+  },
+  {
+   "name": "Deel",
+   "ats": "ashby",
+   "boardToken": "deel"
+  },
+  {
+   "name": "Mercury",
+   "ats": "ashby",
+   "boardToken": "mercury"
+  },
+  {
+   "name": "Cohere",
+   "ats": "ashby",
+   "boardToken": "cohere"
+  },
+  {
+   "name": "Plaid",
+   "ats": "ashby",
+   "boardToken": "plaid"
+  },
+  {
+   "name": "Gemini",
+   "ats": "greenhouse",
+   "boardToken": "gemini"
+  },
+  {
+   "name": "Nuro",
+   "ats": "greenhouse",
+   "boardToken": "nuro"
+  },
+  {
+   "name": "Consensys",
+   "ats": "greenhouse",
+   "boardToken": "consensys"
+  },
+  {
+   "name": "Sumo Logic",
+   "ats": "greenhouse",
+   "boardToken": "sumologic"
+  },
+  {
+   "name": "Contentful",
+   "ats": "greenhouse",
+   "boardToken": "contentful"
+  },
+  {
+   "name": "Tanium",
+   "ats": "greenhouse",
+   "boardToken": "tanium"
+  },
+  {
+   "name": "IMC Trading",
+   "ats": "greenhouse",
+   "boardToken": "imc"
+  },
+  {
+   "name": "Akuna Capital",
+   "ats": "greenhouse",
+   "boardToken": "akunacapital"
+  },
+  {
+   "name": "Veeva",
+   "ats": "lever",
+   "boardToken": "veeva"
+  },
+  {
+   "name": "Alloy",
+   "ats": "greenhouse",
+   "boardToken": "alloy"
+  },
+  {
+   "name": "Attentive",
+   "ats": "greenhouse",
+   "boardToken": "attentive"
+  },
+  {
+   "name": "Harry's",
+   "ats": "greenhouse",
+   "boardToken": "harrys"
+  },
+  {
+   "name": "Glossier",
+   "ats": "greenhouse",
+   "boardToken": "glossier"
+  },
+  {
+   "name": "Rent the Runway",
+   "ats": "greenhouse",
+   "boardToken": "renttherunway"
+  },
+  {
+   "name": "Via Transportation",
+   "ats": "greenhouse",
+   "boardToken": "via"
+  },
+  {
+   "name": "Greenhouse",
+   "ats": "greenhouse",
+   "boardToken": "greenhouse"
+  },
+  {
+   "name": "Linear",
+   "ats": "ashby",
+   "boardToken": "linear"
+  },
+  {
+   "name": "Supabase",
+   "ats": "ashby",
+   "boardToken": "supabase"
+  },
+  {
+   "name": "PostHog",
+   "ats": "ashby",
+   "boardToken": "posthog"
+  },
+  {
+   "name": "Hightouch",
+   "ats": "ashby",
+   "boardToken": "hightouch"
+  },
+  {
+   "name": "Sardine",
+   "ats": "ashby",
+   "boardToken": "sardine"
+  },
+  {
+   "name": "Watershed",
+   "ats": "ashby",
+   "boardToken": "watershed"
+  },
+  {
+   "name": "Zapier",
+   "ats": "ashby",
+   "boardToken": "zapier"
+  },
+  {
+   "name": "Ashby",
+   "ats": "ashby",
+   "boardToken": "ashby"
+  },
+  {
+   "name": "Airbyte",
+   "ats": "ashby",
+   "boardToken": "airbyte"
+  },
+  {
+   "name": "1Password",
+   "ats": "ashby",
+   "boardToken": "1password"
+  },
+  {
+   "name": "Decagon",
+   "ats": "ashby",
+   "boardToken": "decagon"
+  },
+  {
+   "name": "Hex",
+   "ats": "ashby",
+   "boardToken": "hex"
+  },
+  {
+   "name": "Lovable",
+   "ats": "ashby",
+   "boardToken": "lovable"
+  },
+  {
+   "name": "Crusoe",
+   "ats": "ashby",
+   "boardToken": "crusoe"
+  },
+  {
+   "name": "Lambda",
+   "ats": "ashby",
+   "boardToken": "lambda"
+  },
+  {
+   "name": "Pylon",
+   "ats": "ashby",
+   "boardToken": "pylon"
+  },
+  {
+   "name": "Attio",
+   "ats": "ashby",
+   "boardToken": "attio"
+  },
+  {
+   "name": "Granola",
+   "ats": "ashby",
+   "boardToken": "granola"
+  },
+  {
+   "name": "Cartesia",
+   "ats": "ashby",
+   "boardToken": "cartesia"
+  },
+  {
+   "name": "Baseten",
+   "ats": "ashby",
+   "boardToken": "baseten"
+  },
+  {
+   "name": "Fireworks AI",
+   "ats": "ashby",
+   "boardToken": "fireworks"
+  },
+  {
+   "name": "Runway",
+   "ats": "ashby",
+   "boardToken": "runway"
+  },
+  {
+   "name": "Neon",
+   "ats": "ashby",
+   "boardToken": "neon"
+  },
+  {
+   "name": "Modal",
+   "ats": "ashby",
+   "boardToken": "modal"
+  },
+  {
+   "name": "Replit",
+   "ats": "ashby",
+   "boardToken": "replit"
+  },
+  {
+   "name": "Perplexity",
+   "ats": "ashby",
+   "boardToken": "perplexity"
+  },
+  {
+   "name": "Sierra",
+   "ats": "ashby",
+   "boardToken": "sierra"
+  },
+  {
+   "name": "Glean",
+   "ats": "greenhouse",
+   "boardToken": "gleanwork"
+  },
+  {
+   "name": "Abridge",
+   "ats": "ashby",
+   "boardToken": "abridge"
+  },
+  {
+   "name": "Rogo",
+   "ats": "ashby",
+   "boardToken": "rogo"
+  },
+  {
+   "name": "Mercor",
+   "ats": "ashby",
+   "boardToken": "mercor"
+  },
+  {
+   "name": "Writer",
+   "ats": "ashby",
+   "boardToken": "writer"
+  },
+  {
+   "name": "Prefect",
+   "ats": "ashby",
+   "boardToken": "prefect"
+  },
+  {
+   "name": "MotherDuck",
+   "ats": "ashby",
+   "boardToken": "motherduck"
+  },
+  {
+   "name": "Pinecone",
+   "ats": "ashby",
+   "boardToken": "pinecone"
+  },
+  {
+   "name": "Weaviate",
+   "ats": "ashby",
+   "boardToken": "weaviate"
+  },
+  {
+   "name": "LangChain",
+   "ats": "ashby",
+   "boardToken": "langchain"
+  },
+  {
+   "name": "Anyscale",
+   "ats": "ashby",
+   "boardToken": "anyscale"
+  },
+  {
+   "name": "Capchase",
+   "ats": "ashby",
+   "boardToken": "capchase"
+  },
+  {
+   "name": "Fireblocks",
+   "ats": "greenhouse",
+   "boardToken": "fireblocks"
+  },
+  {
+   "name": "Anchorage Digital",
+   "ats": "lever",
+   "boardToken": "anchorage"
+  },
+  {
+   "name": "Alchemy",
+   "ats": "ashby",
+   "boardToken": "alchemy"
+  },
+  {
+   "name": "OpenSea",
+   "ats": "ashby",
+   "boardToken": "opensea"
+  },
+  {
+   "name": "Wealthsimple",
+   "ats": "lever",
+   "boardToken": "wealthsimple"
+  },
+  {
+   "name": "Shield AI",
+   "ats": "lever",
+   "boardToken": "shieldai"
+  },
+  {
+   "name": "Outreach",
+   "ats": "lever",
+   "boardToken": "outreach"
+  },
+  {
+   "name": "Rover",
+   "ats": "lever",
+   "boardToken": "rover"
+  },
+  {
+   "name": "Whoop",
+   "ats": "lever",
+   "boardToken": "whoop"
+  },
+  {
+   "name": "Resend",
+   "ats": "ashby",
+   "boardToken": "resend"
+  },
+  {
+   "name": "Stytch",
+   "ats": "ashby",
+   "boardToken": "stytch"
+  },
+  {
+   "name": "WorkOS",
+   "ats": "ashby",
+   "boardToken": "workos"
+  },
+  {
+   "name": "Clerk",
+   "ats": "ashby",
+   "boardToken": "clerk"
+  },
+  {
+   "name": "Mintlify",
+   "ats": "ashby",
+   "boardToken": "mintlify"
+  },
+  {
+   "name": "Persona",
+   "ats": "ashby",
+   "boardToken": "persona"
+  },
+  {
+   "name": "Shift5",
+   "ats": "greenhouse",
+   "boardToken": "shift5"
+  },
+  {
+   "name": "Rebellion Defense",
+   "ats": "greenhouse",
+   "boardToken": "rebelliondefense"
+  },
+  {
+   "name": "Vannevar Labs",
+   "ats": "greenhouse",
+   "boardToken": "vannevarlabs"
+  },
+  {
+   "name": "Epirus",
+   "ats": "greenhouse",
+   "boardToken": "epirus"
+  },
+  {
+   "name": "Dragos",
+   "ats": "greenhouse",
+   "boardToken": "dragos"
+  },
+  {
+   "name": "HawkEye 360",
+   "ats": "greenhouse",
+   "boardToken": "hawkeye360"
+  }
+ ],
+ "notes": "Recent computer science graduate (August 2026) with serverless AWS, React and LLM project experience. Looking for entry-level and early-career roles in cloud-native, full-stack or AI engineering."
+}
+
+Boards: 167 read, 1 failed
+  lever:veeva (Veeva): could not read board (The read operation timed out)
+
+Roles read: 23,771. Passed the location filter: 2,995. Dropped by location: 20,776.
+
+After the location filter (all roles | software-looking titles)
+  title        2104 |      0
+  avoid         504 |    504
+  age           369 |    369
+  seen           11 |     11
+  candidate       7 |      7
+
+Descriptions: 2876 read, 119 failed, 0 empty
+
+Phrase and years rules on software-looking roles: closed 441, open 15, unclear 401
+
+Dropped by location: 3,219 name no city; 6,822 have software-looking titles (957 of those name no city).
+Most common locations dropped (software-looking titles):
+    577  Costa Mesa, California, United States
+    508  San Francisco
+    226  US
+    184  Hybrid
+    166  San Mateo, CA, United States
+    145  San Francisco, CA
+    112  Brazil
+    103  India
+     99  London
+     92  United States
+     92  Canada
+     91  San Mateo, CA United States
+     79  Remote - US
+     76  Remote - United States
+     68  Dublin, Ireland
+     67  Remote - USA
+     66  Bengaluru, India
+     65  Mountain View, California (HQ)
+     62  Spain
+     61  US-CA-Menlo Park
+     57  San Francisco, California
+     54  Bengaluru
+     53  London, UK
+     53  London, United Kingdom
+     47  Washington, D.C.
+     47  Remote Canada
+     44  Seattle
+     41  Toronto
+     41  Remote US
+     40  Toronto, Canada
+     40  France
+     40  Irvine, California, United States
+     39  US-WA-Bellevue
+     38  Singapore
+     36  San Francisco, CA - US
+     35  Switzerland
+     35  Seattle, Washington, United States
+     34  Remote
+     34  Toronto, ON, Canada
+     33  United Kingdom
+
+Saved postings written: 30

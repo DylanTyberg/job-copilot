@@ -1,3 +1,5 @@
+import type { Brief } from '../types'
+
 /** Only http(s) links are rendered as links. Anything else (javascript:, data:) is ignored. */
 export function safeUrl(url: string): string | undefined {
   return /^https?:\/\/\S+$/.test(url) ? url : undefined
@@ -12,4 +14,9 @@ export function timeAgo(iso: string, now = Date.now()): string {
   const hours = Math.floor(minutes / 60)
   if (hours < 24) return `${hours} h ago`
   return `${Math.floor(hours / 24)} d ago`
+}
+
+/** A brief that has something to show. A failed re-run keeps the earlier content, so content is the right test. */
+export function hasContent(brief: Brief): boolean {
+  return Boolean(brief.summary || brief.product.length || brief.whyYouFit.length)
 }

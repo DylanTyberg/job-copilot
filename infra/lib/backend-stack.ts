@@ -123,6 +123,10 @@ export class BackendStack extends cdk.Stack {
       SECRET_ARN: data.secret.secretArn,
       ALERTS_TOPIC_ARN: this.alertsTopic.topicArn,
       BEDROCK_MODEL_ID: config.bedrockModelId,
+      // Model spend is counted from token usage; the scout stops scoring when the month's budget is used.
+      MODEL_MONTHLY_BUDGET_USD: String(config.modelMonthlyBudgetUsd),
+      MODEL_USD_PER_MTOK_IN: String(config.modelInputUsdPerMTok),
+      MODEL_USD_PER_MTOK_OUT: String(config.modelOutputUsdPerMTok),
     };
 
     const fnDefaults = {
@@ -130,14 +134,40 @@ export class BackendStack extends cdk.Stack {
       memorySize: 1024,
     };
 
+    // Scans and briefs share one monthly Tavily credit budget (the free plan has 1,000 credits a month).
+    const tavilyMonthlyCredits = '600';
+
     // The brief worker is defined first because the API and mail processor invoke it.
     const briefFn = new lambda.DockerImageFunction(this, 'BriefFn', {
       ...fnDefaults,
       code: jobsImage('jobs.handlers.brief'),
       timeout: cdk.Duration.minutes(10),
       logGroup: logGroup('BriefFn'),
-      environment: baseEnv,
+      environment: {
+        ...baseEnv,
+        APP_URL: `https://${config.appDomain}`,
+        TAVILY_MONTHLY_CREDITS: tavilyMonthlyCredits, // a brief makes 4 to 6 searches, 1 credit each
+      },
       retryAttempts: 1,
+      onFailure: new destinations.SqsDestination(this.dlq),
+    });
+
+    // The outreach worker finds contacts and drafts messages for high-scoring roles. The scout starts it
+    // after each scan and the API starts it from the Jobs page, so it is defined first.
+    const outreachFn = new lambda.DockerImageFunction(this, 'OutreachFn', {
+      ...fnDefaults,
+      code: jobsImage('jobs.handlers.outreach'),
+      timeout: cdk.Duration.minutes(15),
+      logGroup: logGroup('OutreachFn'),
+      environment: {
+        ...baseEnv,
+        APP_URL: `https://${config.appDomain}`,
+        TAVILY_MONTHLY_CREDITS: tavilyMonthlyCredits, // profile lookups when Hunter has nothing, 2 credits per company
+        HUNTER_MONTHLY_CALLS: String(config.hunterMonthlyCalls), // Hunter lookups per month, one per new company
+        OUTREACH_MAX_PER_RUN: String(config.outreachMaxPerRun), // roles drafted per run
+      },
+      // Records stay "running" for 20 minutes and the next scan or the Draft button picks up anything missed.
+      retryAttempts: 0,
       onFailure: new destinations.SqsDestination(this.dlq),
     });
 
@@ -151,9 +181,16 @@ export class BackendStack extends cdk.Stack {
         ...baseEnv,
         APP_URL: `https://${config.appDomain}`,
         ALERT_SCORE: '80', // roles at or above this score are included in the alert email
-        SCOUT_MAX_SCORED: '60', // cap on model calls per scan
-        DISCOVERY_QUERIES_PER_RUN: '8', // Tavily searches per scan, 1 credit each (about 420 a month)
-        TAVILY_MONTHLY_CREDITS: '600', // discovery stops at this many credits a month; the free plan has 1,000
+        SCOUT_MAX_SCORED: String(config.scoutMaxScored), // cap on model calls per scan
+        DISCOVERY_QUERIES_PER_RUN: String(config.discoveryQueriesPerRun), // Tavily searches per scan, 1 credit each
+        TAVILY_MONTHLY_CREDITS: tavilyMonthlyCredits, // discovery stops at this many credits a month
+        ADZUNA_CALLS_PER_RUN: String(config.adzunaCallsPerRun), // Adzuna searches per scan; keys come from the secret
+        CLASSIFIER_MAX_PER_RUN: String(config.classifierMaxPerRun), // roles sent to the entry-level classifier per scan
+        // The classifier defaults to the scoring model and its prices; these are set only when you choose another model.
+        ...(config.classifierModelId ? { CLASSIFIER_MODEL_ID: config.classifierModelId } : {}),
+        ...(config.classifierInputUsdPerMTok > 0 ? { CLASSIFIER_USD_PER_MTOK_IN: String(config.classifierInputUsdPerMTok) } : {}),
+        ...(config.classifierOutputUsdPerMTok > 0 ? { CLASSIFIER_USD_PER_MTOK_OUT: String(config.classifierOutputUsdPerMTok) } : {}),
+        OUTREACH_FUNCTION_NAME: outreachFn.functionName, // started after a scan to draft outreach
       },
       // A rerun would re-read every board for nothing; the next scan retries anything that failed.
       retryAttempts: 0,
@@ -170,6 +207,7 @@ export class BackendStack extends cdk.Stack {
         ...baseEnv,
         CHECKPOINTS_TABLE: data.checkpoints.tableName,
         BRIEF_FUNCTION_NAME: briefFn.functionName,
+        OUTREACH_FUNCTION_NAME: outreachFn.functionName,
         SCOUT_FUNCTION_NAME: scoutFn.functionName,
         COGNITO_USER_POOL_ID: userPool.userPoolId,
         COGNITO_CLIENT_ID: userPoolClient.userPoolClientId,
@@ -200,6 +238,8 @@ export class BackendStack extends cdk.Stack {
         ...baseEnv,
         MAIL_BUCKET: mailBucket.bucketName,
         BRIEF_FUNCTION_NAME: briefFn.functionName,
+        APP_URL: `https://${config.appDomain}`,
+        MAIL_DAILY_LIMIT: '40', // model calls per day, a cap on cost if the address ever gets spammed
       },
       retryAttempts: 1,
       onFailure: new destinations.SqsDestination(this.dlq),
@@ -222,6 +262,7 @@ export class BackendStack extends cdk.Stack {
     const firstRun = config.scoutHourUtc;
     new events.Rule(this, 'ScoutWeekdays', {
       description: 'Role scout, twice on weekdays',
+      enabled: config.scoutEnabled,
       schedule: events.Schedule.cron({
         minute: '0',
         hour: `${firstRun},${(firstRun + 8) % 24}`,
@@ -231,6 +272,7 @@ export class BackendStack extends cdk.Stack {
     });
     new events.Rule(this, 'ScoutWeekends', {
       description: 'Role scout, once on weekend days',
+      enabled: config.scoutEnabled,
       schedule: events.Schedule.cron({ minute: '0', hour: String((firstRun + 2) % 24), weekDay: 'SAT,SUN' }),
       targets: [scoutTarget()],
     });
@@ -246,7 +288,19 @@ export class BackendStack extends cdk.Stack {
       hostedZoneId: config.hostedZoneId,
       zoneName: config.domainName,
     });
-    // Receiving mail needs only an MX record and a receipt rule; no verified identity.
+    // Receiving mail needs the MX record, a receipt rule, and a verified domain: without the verified domain SES
+    // refuses every message with "550 5.1.1 mailbox unavailable" before the rule is looked at. Easy DKIM verifies it
+    // through three CNAME records, which this stack publishes itself.
+    const inboxIdentity = new ses.EmailIdentity(this, 'InboxIdentity', {
+      identity: ses.Identity.domain(config.mailDomain),
+    });
+    [
+      [inboxIdentity.dkimDnsTokenName1, inboxIdentity.dkimDnsTokenValue1],
+      [inboxIdentity.dkimDnsTokenName2, inboxIdentity.dkimDnsTokenValue2],
+      [inboxIdentity.dkimDnsTokenName3, inboxIdentity.dkimDnsTokenValue3],
+    ].forEach(([name, value], i) => {
+      new route53.CnameRecord(this, `InboxDkim${i + 1}`, { zone, recordName: `${name}.`, domainName: value });
+    });
     new route53.MxRecord(this, 'InboxMx', {
       zone,
       recordName: config.mailDomain,
@@ -258,7 +312,8 @@ export class BackendStack extends cdk.Stack {
       rules: [
         {
           receiptRuleName: 'store-to-s3',
-          recipients: [config.mailDomain],
+          // Only the one address. Anything else sent to the subdomain is rejected by SES, so it costs nothing.
+          recipients: [`jobs@${config.mailDomain}`],
           scanEnabled: true,
           actions: [new sesActions.S3({ bucket: mailBucket, objectKeyPrefix: 'mail/' })],
         },
@@ -268,13 +323,14 @@ export class BackendStack extends cdk.Stack {
     // ------------------------------------------------------------------- IAM
     // Allow only the configured model. A cross-region inference profile id like
     // "us.anthropic.claude-sonnet-5" needs the underlying model in every region it can route to.
-    const baseModelId = config.bedrockModelId.replace(/^(us|eu|apac|global|us-gov)\./, '');
+    const stripRegion = (id: string): string => id.replace(/^(us|eu|apac|global|us-gov)\./, '');
+    const modelIds = [config.bedrockModelId, ...(config.classifierModelId ? [config.classifierModelId] : [])].map(stripRegion);
     const bedrock = new iam.PolicyStatement({
       actions: ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
-      resources: [
+      resources: modelIds.flatMap((baseModelId) => [
         `arn:aws:bedrock:*::foundation-model/${baseModelId}`,
         `arn:aws:bedrock:*:${this.account}:inference-profile/*${baseModelId}`,
-      ],
+      ]),
     });
 
     // api: the interactive agent
@@ -286,6 +342,7 @@ export class BackendStack extends cdk.Stack {
     data.secret.grantRead(apiFn);
     this.alertsTopic.grantPublish(apiFn);
     briefFn.grantInvoke(apiFn);
+    outreachFn.grantInvoke(apiFn);
     scoutFn.grantInvoke(apiFn);
     apiFn.addToRolePolicy(bedrock);
 
@@ -304,6 +361,15 @@ export class BackendStack extends cdk.Stack {
     data.secret.grantRead(scoutFn);
     this.alertsTopic.grantPublish(scoutFn);
     scoutFn.addToRolePolicy(bedrock);
+    outreachFn.grantInvoke(scoutFn);
+
+    // outreach: reads postings, facts and briefs; writes contacts and drafts; calls Hunter, Tavily and the model
+    data.facts.grantReadData(outreachFn);
+    data.pipeline.grantReadWriteData(outreachFn);
+    data.postings.grantReadData(outreachFn);
+    data.secret.grantRead(outreachFn);
+    this.alertsTopic.grantPublish(outreachFn);
+    outreachFn.addToRolePolicy(bedrock);
 
     // mail: reads raw email, updates pipeline, triggers briefs
     mailBucket.grantRead(mailFn);
@@ -326,6 +392,7 @@ export class BackendStack extends cdk.Stack {
       { name: 'Scout', fn: scoutFn },
       { name: 'Mail', fn: mailFn },
       { name: 'Brief', fn: briefFn },
+      { name: 'Outreach', fn: outreachFn },
     ];
 
     // --------------------------------------------------------------- outputs

@@ -35,10 +35,12 @@ def _post(url: str, headers: dict, body: dict) -> dict:
 def search(
     api_key: str,
     query: str,
-    include_domains: list[str],
+    include_domains: list[str] | None = None,
     *,
     raw_content: bool = False,
     max_results: int = 20,
+    topic: str = "general",
+    days: int | None = None,
     post: Poster = _post,
 ) -> list[dict]:
     """Returns result dicts with title, url, content and (optionally) raw_content. One basic search is 1 credit."""
@@ -46,8 +48,13 @@ def search(
         "query": query[:400],
         "search_depth": "basic",
         "max_results": max_results,
-        "include_domains": include_domains,
     }
+    if include_domains:
+        body["include_domains"] = include_domains
+    if topic != "general":
+        body["topic"] = topic
+        if topic == "news" and days:
+            body["days"] = days
     if raw_content:
         body["include_raw_content"] = "text"
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}

@@ -1,23 +1,23 @@
 import { useState } from 'react'
 import { useAuth } from 'react-oidc-context'
 import type { AppConfig } from './config'
+import { ExamplesPage } from './pages/ExamplesPage'
 import { FactsPage } from './pages/FactsPage'
-import { PipelinePage } from './pages/PipelinePage'
+import { JobsPage } from './pages/JobsPage'
 import { PreferencesPage } from './pages/PreferencesPage'
-import { RolesPage } from './pages/RolesPage'
 
-type Tab = 'roles' | 'pipeline' | 'facts' | 'preferences'
+type Tab = 'jobs' | 'examples' | 'facts' | 'preferences'
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'roles', label: 'Roles' },
-  { id: 'pipeline', label: 'Pipeline' },
+  { id: 'jobs', label: 'Jobs' },
+  { id: 'examples', label: 'Examples' },
   { id: 'facts', label: 'Fact bank' },
   { id: 'preferences', label: 'Preferences' },
 ]
 
 export default function App({ config }: { config: AppConfig }) {
   const auth = useAuth()
-  const [tab, setTab] = useState<Tab>('roles')
+  const [tab, setTab] = useState<Tab>('jobs')
 
   if (auth.isLoading) {
     return (
@@ -72,9 +72,9 @@ export default function App({ config }: { config: AppConfig }) {
         <span className="muted small">{auth.user?.profile['cognito:username'] as string | undefined}</span>
         <button onClick={signOut}>Sign out</button>
       </header>
-      <main>
-        {tab === 'roles' && <RolesPage onOpenPipeline={() => setTab('pipeline')} />}
-        {tab === 'pipeline' && <PipelinePage />}
+      <main className={tab === 'jobs' ? 'wide' : undefined}>
+        {tab === 'jobs' && <JobsPage />}
+        {tab === 'examples' && <ExamplesPage />}
         {tab === 'facts' && <FactsPage />}
         {tab === 'preferences' && <PreferencesPage />}
       </main>

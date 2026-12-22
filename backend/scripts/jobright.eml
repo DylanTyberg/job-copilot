@@ -1,0 +1,554 @@
+Delivered-To: dylan.tyberg@gmail.com
+Received: by 2002:a05:7108:8d81:b0:688:23df:e3fe with SMTP id qs1csp2626963gdb;
+        Fri, 18 Dec 2026 14:44:52 -0800 (PST)
+X-Received: by 2002:a17:90b:53cb:b0:3b0:aaed:48d0 with SMTP id 98e67ed59e1d1-3b96ffd06a2mr6191288a91.37.1797633891872;
+        Fri, 18 Dec 2026 14:44:51 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1797633891; cv=none;
+        d=google.com; s=arc-20260327;
+        b=BR1YinQFWfCSvLjPmnMOFGb2utjugdHqalAe57nZbkORnBuymDDqquC1PHHMJTR7uK
+         MBhR4ErT80I0Hyvh31E9bXJQzLKSJUkpXqjRm6+oHBZ+9UnHm5NfsiCRAdyqdzSOFi2b
+         yt+SrwrRl+tCMQ9eiM20gL7sYVmwduSL86AsYcDBwM6kPkbUQgyNUh0Gpvzn7gU9ZzSF
+         15LrdZ3qqNgLUUGL2SblvhoLfrpLJ3RZ4xkpSpxAFX/QaDOfzVxeDZeIkU85DvOBYy4+
+         g4DPOVriyjlxsoy52bHkFlRwBn5WczR20EKC278Bv5uRf3Y0evoWIxNcKxQJHKkf5mON
+         B/DA==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=feedback-id:list-unsubscribe-post:list-unsubscribe:message-id
+         :content-transfer-encoding:mime-version:subject:to:from:date
+         :dkim-signature:dkim-signature;
+        bh=8bc3didR4ko7YmRZPtJ4tHrJapLwhGiyrkfqU7wRFo0=;
+        fh=nUMQkT3uMiIyZxu6iLuTfKkWMWMeMOmrOqZCFXmpeFA=;
+        b=MPiE5R6eJQBd6x7o7B6QF1I81YEoUXUqX4SrO0v8hlizD/k/Jhc5Y3Os/Uf6bQLFDm
+         Swy1X0jsS/zkReY8hiQe+tA2XlmC4MLnQDTB/n1sELCUO53Esll8QWAqKECX421ydemW
+         z6hNwG0GY/7+ZnRbiv/PMDqQnrDZjV3KjCKgWCxxv/13olP5RIIMeT0GXTrF5sOuHeka
+         L25niztgaf70at8LwRrHbG9mYozVDRDT1S+vKgDFpfz5nW4v06fxdeH4bVJbJqHR4FWA
+         /sfCpoZNyuGtG8WdZ1m3+ujnsFSrSBoN4Ca5kEibEP4vzsK3gVGKMBLJlxQ8VjbeWbzW
+         Y9OQ==;
+        dara=google.com
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@jobright.ai header.s=zrgdzeh73qexckkaqzxzyec3za3jwdol header.b=YQeWo4lw;
+       dkim=pass header.i=@amazonses.com header.s=hsbnp7p3ensaochzwyq5wwmceodymuwv header.b=Bq3WZo2W;
+       spf=pass (google.com: domain of 010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000@msg.jobright.ai designates 54.240.27.63 as permitted sender) smtp.mailfrom=010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000@msg.jobright.ai;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=jobright.ai
+Return-Path: <010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000@msg.jobright.ai>
+Received: from a27-63.smtp-out.us-west-2.amazonses.com (a27-63.smtp-out.us-west-2.amazonses.com. [54.240.27.63])
+        by mx.google.com with ESMTPS id 98e67ed59e1d1-3b9b0d37649si311219a91.5.2026.12.18.14.44.51
+        for <dylan.tyberg@gmail.com>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Fri, 18 Dec 2026 14:44:51 -0800 (PST)
+Received-SPF: pass (google.com: domain of 010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000@msg.jobright.ai designates 54.240.27.63 as permitted sender) client-ip=54.240.27.63;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@jobright.ai header.s=zrgdzeh73qexckkaqzxzyec3za3jwdol header.b=YQeWo4lw;
+       dkim=pass header.i=@amazonses.com header.s=hsbnp7p3ensaochzwyq5wwmceodymuwv header.b=Bq3WZo2W;
+       spf=pass (google.com: domain of 010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000@msg.jobright.ai designates 54.240.27.63 as permitted sender) smtp.mailfrom=010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000@msg.jobright.ai;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=jobright.ai
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/simple;
+	s=zrgdzeh73qexckkaqzxzyec3za3jwdol; d=jobright.ai; t=1797633891;
+	h=Date:From:To:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:Message-ID:List-Unsubscribe:List-Unsubscribe-Post;
+	bh=LboM6NfKj1WK4o8cbsJLveWGEsZjp4K6WeiGVFMru6M=;
+	b=YQeWo4lwn09T7YbtMZZj/JB9zYBIGcO3BsHatlWO9ZnBaN0tVQoo/45cSDzw4RjK
+	VqPfReLZN8fWndB1gBu7+rATSPGHU4KVdRYKbZTqYNaA0OHQWm3mRnrA11LbCLsLkHX
+	mzRrYryyJcNWffV93AV9vFDhn7/A7bEoPdaS7c6SLRAr+XthJ4ZUx1TOE7VC72S+T9E
+	BtECGWgIBfjSMTDv6CNAjALNzJ3a2HCvECvwhz94BnfnhES7pod6hGCARCCnWfB9L8U
+	oejPAw6j+CG9LIT61UO3f1a86dgnDRDxZ5uLZ8pemlB3vVvhiO9N3uj8Ad6kNvN/BQe
+	sUKCKBPT1Q==
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/simple;
+	s=hsbnp7p3ensaochzwyq5wwmceodymuwv; d=amazonses.com; t=1797633891;
+	h=Date:From:To:Subject:MIME-Version:Content-Type:Content-Transfer-Encoding:Message-ID:List-Unsubscribe:List-Unsubscribe-Post:Feedback-ID;
+	bh=LboM6NfKj1WK4o8cbsJLveWGEsZjp4K6WeiGVFMru6M=;
+	b=Bq3WZo2WUZR2ZZKonOl4zoKAz2d1caDJyumc2s1VMCSl2YnoCdz4WpdPtpCBIJZZ
+	OFBis9TbVHna3wDauSsO+HMfUlaqucgDPobIlFvsHwI/+lSKU2R0KYn0bKerVMaC9h4
+	X6a0nE1v2v5B9dIWUJb4F3XMIIa/W32T/WEw5A00=
+Date: Fri, 18 Dec 2026 22:44:51 +0000
+From: Jobright Job Alert <noreply@jobright.ai>
+To: dylan.tyberg@gmail.com
+Subject: Ryan just posted a 88% match Full Stack AI Engineer - May 2027
+ Grads role 1 minute ago
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+Message-ID: <010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000@us-west-2.amazonses.com>
+List-Unsubscribe: <mailto:unsubscribe-010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000@us-west-2.amazonses.com?subject=https://o.us-west-2.user-subscription.com/oc/a6b0edf8-c4a4-458b-9614-d14e91feefa1/2e4d55fa-3f39-45df-80db-7a51cdf244ed/010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000>, <https://o.us-west-2.user-subscription.com/oc/a6b0edf8-c4a4-458b-9614-d14e91feefa1/2e4d55fa-3f39-45df-80db-7a51cdf244ed/010101a28b545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+Feedback-ID: ::1.us-west-2.4C39RMpGyq0ZwbCdBQ82E+pKNMldtYA3haz0+lbG2Hk=:AmazonSES
+X-SES-Outgoing: 2026.12.18-54.240.27.63
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.=
+w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html dir=3D"ltr" lang=3D"en"=
+><head><meta content=3D"text/html; charset=3DUTF-8" http-equiv=3D"Content-T=
+ype"/><meta name=3D"x-apple-disable-message-reformatting"/><style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400;
+      mso-font-alt: 'Helvetica';
+      src: url(https://fonts.gstatic.com/s/inter/v13/UcC73FwrK3iLTeHuS_fvQt=
+MwCp50KnMa1ZL7W0Q5nw.woff2) format('woff2');
+    }
+
+    * {
+      font-family: 'Inter', Helvetica;
+    }
+  </style><style>
+        @media (min-width: 1080px) {
+          .container {
+            padding: 48px !important;
+            border: 12px solid var(--green, #00F0A0) !important;
+            border-radius: 32px !important;
+          }
+
+          #header-section {
+          width: 600px !important;
+          }
+
+          #header-logo {
+          width: 128px !important;
+          height: 32px !important;
+          }
+
+          #alert-section {
+          padding: 16px !important;
+          margin-bottom: 8px !important;
+          width: 600px !important;
+          }
+
+          .alert-section-icon-column {
+          width: 40px !important;
+          }
+
+          #alert-section-icon {
+          width: 40px !important;
+          height: 40px !important;
+          }
+
+          #alert-section-title {
+          font-size: 20px !important;
+          line-height: 20px !important;
+          }
+
+          #alert-section-description {
+          font-size: 16px !important;
+          line-height: 20px !important;
+          }
+
+          #job-section {
+          width: 600px !important;
+          }
+
+          #job-container {
+          padding: 12px 12px 8px 12px!important;
+          }
+
+          #job-icon-column {
+          width: 44px !important;
+          }
+
+          #job-icon {
+          width: 44px !important;
+          height: 44px !important;
+          }
+
+          #job-icon-img {
+          width: 44px !important;
+          height: 44px !important;
+          }
+
+          #job-company-name {
+          font-size: 13px !important;
+          line-height: 16px !important;
+          }
+
+          #job-company-categories {
+          margin-top: 4px !important;
+          font-size: 13px !important;
+          line-height: 16px !important;
+          }
+
+          #job-company-categories {
+          max-width: 400px !important;
+          }
+
+          #job-match-percentage {
+          font-size: 22px !important;
+          line-height: 44px !important;
+          height: 44px !important;
+          border-radius: 8px !important;
+          width: 72px !important;
+          }
+
+          #job-title {
+          font-size: 16px !important;
+          line-height: 20px !important;
+          width: 568px !important;
+          }
+
+          #job-tag {
+          font-size: 13px !important;
+          line-height: 16px !important;
+          }
+          #time-apply-container {
+          padding: 0px 12px 12px 12px !important;
+          }
+
+          #job-time-posted, #job-be-an-early-applicant {
+          font-size: 13px !important;
+          line-height: 16px !important;
+          }
+
+          #apply-now-button {
+          width: 120px !important;
+          font-size: 16px !important;
+          font-weight: 700 !important;
+          }
+
+          #view-more-button {
+          height: 54px !important;
+          line-height: 54px !important;
+          border-radius: 26px !important;
+          font-size: 18px !important;
+          }
+
+          #more-great-matches-text {
+          font-size: 20px !important;
+          line-height: 32px !important;
+          }
+
+          #footer-section {
+            width: 600px !important;
+            padding: 32px 0px !important;
+          }
+
+          #footer-text, #footer-text-bold {
+            font-size: 16px !important;
+            line-height: 24px !important;
+          }
+
+          #footer-text-bold {
+            font-weight: 700 !important;
+          }
+
+          #footer-logo {
+            width: 128px !important;
+            height: 32px !important;
+          }
+
+          #autofill-icon {
+            padding: 12px 22px !important;
+          }
+
+          #autofill-text-strong {
+            font-size: 13px !important;
+            line-height: 20px !important;
+          }
+         =20
+          #autofill-text-pc {
+            font-size: 13px !important;
+            line-height: 16px !important;
+            display: block !important;
+          }
+
+          #autofill-text-mobile {
+            display: none !important;
+          }
+
+          #install-button {
+            padding: 0 12px !important;
+            height: 28px !important;
+            line-height: 28px !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+          }
+        }
+        @media (max-width: 1079px) {
+          .container {
+            padding: 12px !important;
+            width: 100% !important;
+          }
+        }
+
+        @media (max-width: 1078px) and (min-width: 640px) {
+          #job-company-categories {
+            max-width: 380px !important;
+          }
+        }
+
+        @media (max-width: 639px) and (min-width: 400px) {
+          #job-company-categories {
+            max-width: 250px !important;
+          }
+        }
+
+        @media (max-width: 399px) and (min-width: 375px) {
+          #job-company-categories {
+            max-width: 200px !important;
+          }
+        }
+
+      </style></head><body style=3D"background-color:#FFF;font-family:Inter=
+, -apple-system, Roboto, Helvetica, sans-serif;margin:0;padding:0">
+<img alt=3D"" src=3D"https://l7l8jwcn.r.us-west-2.awstrack.me/I0/010101a28b=
+545c5e-1bfd85f9-65b4-4e99-808a-196a10ee6f32-000000/1lUGtxy3D-M7SDJREgV0aLcg=
+F3w=3D474" style=3D"display: none; width: 1px; height: 1px;">
+<!--$--><span style=3D"display:none;font-size:1px;color:#fff;line-height:1p=
+x;max-height:0px;max-width:0px;opacity:0;overflow:hidden"><!-- -->$150K/yr =
+- $255K/yr / New York, NY / 3+ referrals<!-- --></span><table align=3D"cent=
+er" width=3D"100%" class=3D"container" border=3D"0" cellPadding=3D"0" cellS=
+pacing=3D"0" role=3D"presentation" style=3D"max-width:640px;padding:12px;wi=
+dth:100%;background-color:#FFF;margin:0 auto"><tbody><tr style=3D"width:100=
+%"><td><table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0=
+" cellSpacing=3D"0" role=3D"presentation" id=3D"alert-section" style=3D"wid=
+th:100%;border-radius:0px 16px 16px 16px;background-color:rgba(0, 240, 160,=
+ 0.30);padding:12px;margin-bottom:8px"><tbody><tr><td><table align=3D"cente=
+r" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"=
+presentation"><tbody style=3D"width:100%"><tr style=3D"width:100%"><td alig=
+n=3D"left" id=3D"alert-section-icon-column" data-id=3D"__react-email-column=
+" style=3D"width:32px"><img id=3D"alert-section-icon" alt=3D"Jobright.ai Jo=
+b Icon" src=3D"https://static.jobright.ai/img/logo/alert_nav.png" style=3D"=
+display:block;outline:none;border:none;text-decoration:none;width:32px;heig=
+ht:32px;margin:0 auto"/></td><td width=3D"8px" data-id=3D"__react-email-col=
+umn"></td><td data-id=3D"__react-email-column"><p id=3D"alert-section-title=
+" style=3D"font-size:14px;line-height:16px;margin:0;font-family:Inter, -app=
+le-system, Roboto, Helvetica, sans-serif;font-weight:700;color:rgba(0,0,0,1=
+);margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Jobright Insta=
+nt Alert</p><p id=3D"alert-section-description" style=3D"font-size:12px;lin=
+e-height:16px;margin:0;font-family:Inter, -apple-system, Roboto, Helvetica,=
+ sans-serif;font-weight:400;color:rgba(0,0,0,1);margin-top:0;margin-bottom:=
+0;margin-left:0;margin-right:0">Always be the first to apply</p></td></tr><=
+/tbody></table></td></tr></tbody></table><a href=3D"https://jobright.ai/job=
+s/info/6b25b7218adab3bec560bb79?utm_source=3D1121&amp;imp_id=3D373331162226=
+2894892__instant_push__1797633891388_7547&amp;utm_medium=3Demail" style=3D"=
+color:inherit;text-decoration-line:none;text-decoration:none;display:block"=
+ target=3D"_blank"><table align=3D"center" width=3D"100%" border=3D"0" cell=
+Padding=3D"0" cellSpacing=3D"0" role=3D"presentation" id=3D"job-section" st=
+yle=3D"border:1px solid #F2F3F4;border-radius:16px;margin-top:8px"><tbody><=
+tr><td><table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0=
+" cellSpacing=3D"0" role=3D"presentation" id=3D"job-container" style=3D"pad=
+ding:12px 12px 4px 12px"><tbody><tr><td><table align=3D"center" width=3D"10=
+0%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation" =
+style=3D"margin-bottom:8px"><tbody><tr><td><table align=3D"center" width=3D=
+"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentatio=
+n"><tbody style=3D"width:100%"><tr style=3D"width:100%"><td data-id=3D"__re=
+act-email-column"><table align=3D"center" width=3D"100%" border=3D"0" cellP=
+adding=3D"0" cellSpacing=3D"0" role=3D"presentation"><tbody style=3D"width:=
+100%"><tr style=3D"width:100%"><td align=3D"left" id=3D"job-icon-column" da=
+ta-id=3D"__react-email-column" style=3D"width:32px;height:32px"><div id=3D"=
+job-icon" style=3D"width:32px;height:32px;border:1px solid rgba(0, 0, 0, 0.=
+04);border-radius:6px;overflow:hidden"><a href=3D"https://jobright.ai/jobs/=
+info/6b25b7218adab3bec560bb79?utm_source=3D1121&amp;imp_id=3D37333116222628=
+94892__instant_push__1797633891388_7547&amp;utm_medium=3Demail" style=3D"co=
+lor:rgba(0,0,0,1);text-decoration-line:none;text-decoration:none" target=3D=
+"_blank"><img src=3D"https://media.licdn.com/dms/image/v2/D560BAQFfSyErPu0r=
+hA/company-logo_100_100/B56aD3x9B2IAAI-/0/1790863462728/ryan_logo?e=3D21474=
+83647&v=3Dbeta&t=3DKTH1xS2ENTveUxmawKAm1eN8c7fD3tiwavJNGIbaTAE" id=3D"job-i=
+con-img" style=3D"width:32px;height:32px;border-radius:6px" alt=3D"Jobright=
+.ai Job Icon"/></a></div></td><td width=3D"8px" data-id=3D"__react-email-co=
+lumn"></td><td align=3D"left" data-id=3D"__react-email-column"><p id=3D"job=
+-company-name" style=3D"font-size:11px;line-height:16px;color:#000;font-fam=
+ily:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600;mar=
+gin:0;padding:0;margin-bottom:0;margin-top:0;margin-left:0;margin-right:0">=
+Ryan</p><p id=3D"job-company-categories" style=3D"font-size:11px;line-heigh=
+t:16px;color:rgba(0, 0, 0, 0.40);font-family:Inter, -apple-system, Roboto, =
+Helvetica, sans-serif;font-style:normal;font-weight:400;margin:0;max-width:=
+160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:16px=
+;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0"><!-- -->Finance=
+<!-- --><!-- --><!-- --> =C2=B7 Late Stage<!-- --></p></td></tr></tbody></t=
+able></td><td align=3D"right" width=3D"48px" data-id=3D"__react-email-colum=
+n"><p id=3D"job-match-percentage" style=3D"font-size:14px;line-height:32px;=
+font-family:Titillium Web, -apple-system, Roboto, Helvetica, sans-serif;fon=
+t-weight:700;color:rgba(0,0,0,1);text-align:center;margin:0 auto;width:48px=
+;height:32px;border-radius:6px;background:#00F0A033;margin-top:0;margin-rig=
+ht:auto;margin-bottom:0;margin-left:auto"><span>88<!-- -->%</span></p></td>=
+</tr></tbody></table></td></tr></tbody></table><p id=3D"job-title" style=3D=
+"font-size:15px;line-height:20px;margin:0;padding:0;margin-bottom:8px;font-=
+family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:700;=
+color:rgba(0,0,0,1);margin-top:0;margin-left:0;margin-right:0"><a href=3D"h=
+ttps://jobright.ai/jobs/info/6b25b7218adab3bec560bb79?utm_source=3D1121&amp=
+;imp_id=3D3733311622262894892__instant_push__1797633891388_7547&amp;utm_med=
+ium=3Demail" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;text-de=
+coration:none" target=3D"_blank">Full Stack AI Engineer - May 2027 Grads</a=
+></p><table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" =
+cellSpacing=3D"0" role=3D"presentation"><tbody><tr><td><p id=3D"job-tag" st=
+yle=3D"font-size:12px;line-height:16px;font-family:Inter, -apple-system, Ro=
+boto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px=
+ 8px;border-radius:6px;background-color:#F2F3F4;display:inline-block;margin=
+:0 4px 4px 0;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-s=
+pace:nowrap;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left:0">=
+$150K/yr - $255K/yr</p><p id=3D"job-tag" style=3D"font-size:12px;line-heigh=
+t:16px;font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font=
+-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px;backgroun=
+d-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;max-width:240px;ove=
+rflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:0;margin-=
+right:4px;margin-bottom:4px;margin-left:0">New York, NY</p><p id=3D"job-tag=
+" style=3D"font-size:12px;line-height:16px;font-family:Inter, -apple-system=
+, Roboto, Helvetica, sans-serif;font-weight:400;color:rgba(0,0,0,1);padding=
+:4px 8px;border-radius:6px;background-color:#F2F3F4;display:inline-block;ma=
+rgin:0 4px 4px 0;max-width:240px;overflow:hidden;text-overflow:ellipsis;whi=
+te-space:nowrap;margin-top:0;margin-right:4px;margin-bottom:4px;margin-left=
+:0">3+ referrals</p></td></tr></tbody></table></td></tr></tbody></table><ta=
+ble align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpac=
+ing=3D"0" role=3D"presentation" id=3D"time-apply-container" style=3D"paddin=
+g:4px 12px 12px 12px"><tbody><tr><td><table align=3D"center" width=3D"100%"=
+ border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"><tb=
+ody><tr><td><table align=3D"center" width=3D"100%" border=3D"0" cellPadding=
+=3D"0" cellSpacing=3D"0" role=3D"presentation"><tbody style=3D"width:100%">=
+<tr style=3D"width:100%"><td data-id=3D"__react-email-column"><p style=3D"f=
+ont-size:14px;line-height:24px;margin:0;margin-top:0;margin-bottom:0;margin=
+-left:0;margin-right:0"><span style=3D"font-family:Inter, -apple-system, Ro=
+boto, Helvetica, sans-serif;font-weight:400;font-size:11px;color:rgba(0,0,0=
+,1);line-height:16px" id=3D"job-time-posted">1 minute ago<!-- --> =C2=B7<!-=
+- --> </span><span style=3D"font-family:Inter, -apple-system, Roboto, Helve=
+tica, sans-serif;font-weight:600;font-size:11px;color:rgba(0,0,0,1);line-he=
+ight:16px" id=3D"job-be-an-early-applicant">Be an early applicant</span></p=
+></td><td align=3D"right" data-id=3D"__react-email-column"><a id=3D"apply-n=
+ow-button" href=3D"https://jobright.ai/jobs/info/6b25b7218adab3bec560bb79?u=
+tm_source=3D1121&amp;imp_id=3D3733311622262894892__instant_push__1797633891=
+388_7547&amp;utm_medium=3Demail" style=3D"line-height:30px;text-decoration:=
+none;display:inline-block;max-width:100%;mso-padding-alt:0px;background-col=
+or:#00F0A0;width:96px;height:30px;border-radius:15px;text-align:center;font=
+-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:600=
+;font-size:13px;color:#000" target=3D"_blank"><span><!--[if mso]><i style=
+=3D"mso-font-width:0%;mso-text-raise:0" hidden></i><![endif]--></span><span=
+ style=3D"max-width:100%;display:inline-block;line-height:120%;mso-padding-=
+alt:0px">APPLY NOW</span><span><!--[if mso]><i style=3D"mso-font-width:0%" =
+hidden>&#8203;</i><![endif]--></span></a></td></tr></tbody></table></td></t=
+r></tbody></table></td></tr></tbody></table></td></tr></tbody></table></a><=
+!-- --><p id=3D"more-great-matches-text" style=3D"font-size:16px;line-heigh=
+t:20px;color:#000;font-family:Inter, -apple-system, Roboto, Helvetica, sans=
+-serif;font-style:normal;font-weight:700;margin-top:24px;margin-bottom:24px=
+">More Great Matches Posted in the Last 24 Hours</p><!-- --><a href=3D"http=
+s://jobright.ai/jobs/info/6b087902cc765a1208d9c694?utm_source=3D1121&amp;im=
+p_id=3D3733311622262894892__instant_push__1797633891388_6276&amp;utm_medium=
+=3Demail" style=3D"color:inherit;text-decoration-line:none;text-decoration:=
+none;display:block" target=3D"_blank"><table align=3D"center" width=3D"100%=
+" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation" id=
+=3D"job-section" style=3D"border:1px solid #F2F3F4;border-radius:16px;margi=
+n-top:8px"><tbody><tr><td><table align=3D"center" width=3D"100%" border=3D"=
+0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation" id=3D"job-cont=
+ainer" style=3D"padding:12px 12px 4px 12px"><tbody><tr><td><table align=3D"=
+center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" rol=
+e=3D"presentation" style=3D"margin-bottom:8px"><tbody><tr><td><table align=
+=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0"=
+ role=3D"presentation"><tbody style=3D"width:100%"><tr style=3D"width:100%"=
+><td data-id=3D"__react-email-column"><table align=3D"center" width=3D"100%=
+" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presentation"><t=
+body style=3D"width:100%"><tr style=3D"width:100%"><td align=3D"left" id=3D=
+"job-icon-column" data-id=3D"__react-email-column" style=3D"width:32px;heig=
+ht:32px"><div id=3D"job-icon" style=3D"width:32px;height:32px;border:1px so=
+lid rgba(0, 0, 0, 0.04);border-radius:6px;overflow:hidden"><a href=3D"https=
+://jobright.ai/jobs/info/6b087902cc765a1208d9c694?utm_source=3D1121&amp;imp=
+_id=3D3733311622262894892__instant_push__1797633891388_6276&amp;utm_medium=
+=3Demail" style=3D"color:rgba(0,0,0,1);text-decoration-line:none;text-decor=
+ation:none" target=3D"_blank"><img src=3D"https://media.licdn.com/dms/image=
+/v2/C560BAQG5QvGxuM1nwQ/company-logo_100_100/company-logo_100_100/0/1669842=
+853621/bcg_x_logo?e=3D2147483647&v=3Dbeta&t=3DsE4HSmdip5CgpouGgpe_vo7rXlLZM=
+G9eCD8vF2uLtBU" id=3D"job-icon-img" style=3D"width:32px;height:32px;border-=
+radius:6px" alt=3D"Jobright.ai Job Icon"/></a></div></td><td width=3D"8px" =
+data-id=3D"__react-email-column"></td><td align=3D"left" data-id=3D"__react=
+-email-column"><p id=3D"job-company-name" style=3D"font-size:11px;line-heig=
+ht:16px;color:#000;font-family:Inter, -apple-system, Roboto, Helvetica, san=
+s-serif;font-weight:600;margin:0;padding:0;margin-bottom:0;margin-top:0;mar=
+gin-left:0;margin-right:0">BCG X</p><p id=3D"job-company-categories" style=
+=3D"font-size:11px;line-height:16px;color:rgba(0, 0, 0, 0.40);font-family:I=
+nter, -apple-system, Roboto, Helvetica, sans-serif;font-style:normal;font-w=
+eight:400;margin:0;max-width:160px;white-space:nowrap;overflow:hidden;text-=
+overflow:ellipsis;height:16px;margin-top:0;margin-bottom:0;margin-left:0;ma=
+rgin-right:0"><!-- -->Computer Software<!-- --><!-- --><!-- --> =C2=B7 Late=
+ Stage<!-- --></p></td></tr></tbody></table></td><td align=3D"right" width=
+=3D"48px" data-id=3D"__react-email-column"><p id=3D"job-match-percentage" s=
+tyle=3D"font-size:14px;line-height:32px;font-family:Titillium Web, -apple-s=
+ystem, Roboto, Helvetica, sans-serif;font-weight:700;color:rgba(0,0,0,1);te=
+xt-align:center;margin:0 auto;width:48px;height:32px;border-radius:6px;back=
+ground:#00F0A033;margin-top:0;margin-right:auto;margin-bottom:0;margin-left=
+:auto"><span>80<!-- -->%</span></p></td></tr></tbody></table></td></tr></tb=
+ody></table><p id=3D"job-title" style=3D"font-size:15px;line-height:20px;ma=
+rgin:0;padding:0;margin-bottom:8px;font-family:Inter, -apple-system, Roboto=
+, Helvetica, sans-serif;font-weight:700;color:rgba(0,0,0,1);margin-top:0;ma=
+rgin-left:0;margin-right:0"><a href=3D"https://jobright.ai/jobs/info/6b0879=
+02cc765a1208d9c694?utm_source=3D1121&amp;imp_id=3D3733311622262894892__inst=
+ant_push__1797633891388_6276&amp;utm_medium=3Demail" style=3D"color:rgba(0,=
+0,0,1);text-decoration-line:none;text-decoration:none" target=3D"_blank">Fo=
+rward Deployed AI Engineer, United States - BCG X</a></p><table align=3D"ce=
+nter" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=
+=3D"presentation"><tbody><tr><td><p id=3D"job-tag" style=3D"font-size:12px;=
+line-height:16px;font-family:Inter, -apple-system, Roboto, Helvetica, sans-=
+serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius:6px=
+;background-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;max-width=
+:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top=
+:0;margin-right:4px;margin-bottom:4px;margin-left:0">$120K/yr - $120K/yr</p=
+><p id=3D"job-tag" style=3D"font-size:12px;line-height:16px;font-family:Int=
+er, -apple-system, Roboto, Helvetica, sans-serif;font-weight:400;color:rgba=
+(0,0,0,1);padding:4px 8px;border-radius:6px;background-color:#F2F3F4;displa=
+y:inline-block;margin:0 4px 4px 0;max-width:240px;overflow:hidden;text-over=
+flow:ellipsis;white-space:nowrap;margin-top:0;margin-right:4px;margin-botto=
+m:4px;margin-left:0">New York, NY</p><p id=3D"job-tag" style=3D"font-size:1=
+2px;line-height:16px;font-family:Inter, -apple-system, Roboto, Helvetica, s=
+ans-serif;font-weight:400;color:rgba(0,0,0,1);padding:4px 8px;border-radius=
+:6px;background-color:#F2F3F4;display:inline-block;margin:0 4px 4px 0;max-w=
+idth:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin=
+-top:0;margin-right:4px;margin-bottom:4px;margin-left:0">5+ referrals</p></=
+td></tr></tbody></table></td></tr></tbody></table><table align=3D"center" w=
+idth=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"pres=
+entation" id=3D"time-apply-container" style=3D"padding:4px 12px 12px 12px">=
+<tbody><tr><td><table align=3D"center" width=3D"100%" border=3D"0" cellPadd=
+ing=3D"0" cellSpacing=3D"0" role=3D"presentation"><tbody><tr><td><table ali=
+gn=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"=
+0" role=3D"presentation"><tbody style=3D"width:100%"><tr style=3D"width:100=
+%"><td data-id=3D"__react-email-column"><p style=3D"font-size:14px;line-hei=
+ght:24px;margin:0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0=
+"><span style=3D"font-family:Inter, -apple-system, Roboto, Helvetica, sans-=
+serif;font-weight:400;font-size:11px;color:rgba(0,0,0,1);line-height:16px" =
+id=3D"job-time-posted">8 hours ago<!-- --> =C2=B7<!-- --> </span><span styl=
+e=3D"font-family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-w=
+eight:600;font-size:11px;color:rgba(0,0,0,1);line-height:16px" id=3D"job-be=
+-an-early-applicant">Be an early applicant</span></p></td><td align=3D"righ=
+t" data-id=3D"__react-email-column"><a id=3D"apply-now-button" href=3D"http=
+s://jobright.ai/jobs/info/6b087902cc765a1208d9c694?utm_source=3D1121&amp;im=
+p_id=3D3733311622262894892__instant_push__1797633891388_6276&amp;utm_medium=
+=3Demail" style=3D"line-height:30px;text-decoration:none;display:inline-blo=
+ck;max-width:100%;mso-padding-alt:0px;background-color:#00F0A0;width:96px;h=
+eight:30px;border-radius:15px;text-align:center;font-family:Inter, -apple-s=
+ystem, Roboto, Helvetica, sans-serif;font-weight:600;font-size:13px;color:#=
+000" target=3D"_blank"><span><!--[if mso]><i style=3D"mso-font-width:0%;mso=
+-text-raise:0" hidden></i><![endif]--></span><span style=3D"max-width:100%;=
+display:inline-block;line-height:120%;mso-padding-alt:0px">APPLY NOW</span>=
+<span><!--[if mso]><i style=3D"mso-font-width:0%" hidden>&#8203;</i><![endi=
+f]--></span></a></td></tr></tbody></table></td></tr></tbody></table></td></=
+tr></tbody></table></td></tr></tbody></table></a><a href=3D"https://jobrigh=
+t.ai/jobs/recommend?utm_source=3D1121&amp;utm_medium=3Demail" id=3D"view-mo=
+re-button" style=3D"line-height:40px;text-decoration:none;display:inline-bl=
+ock;max-width:100%;mso-padding-alt:0px;width:100%;height:40px;border-radius=
+:26px;background-color:#000;color:#FFF;font-size:16px;font-family:Inter, -a=
+pple-system, Roboto, Helvetica, sans-serif;font-weight:700;text-align:cente=
+r;margin-top:24px" target=3D"_blank"><span><!--[if mso]><i style=3D"mso-fon=
+t-width:0%;mso-text-raise:0" hidden></i><![endif]--></span><span style=3D"m=
+ax-width:100%;display:inline-block;line-height:120%;mso-padding-alt:0px">Vi=
+ew More Opportunities</span><span><!--[if mso]><i style=3D"mso-font-width:0=
+%" hidden>&#8203;</i><![endif]--></span></a><table align=3D"center" width=
+=3D"100%" border=3D"0" cellPadding=3D"0" cellSpacing=3D"0" role=3D"presenta=
+tion" id=3D"footer-section" style=3D"padding:0px;margin:24px 0px"><tbody><t=
+r><td><table align=3D"center" width=3D"100%" border=3D"0" cellPadding=3D"0"=
+ cellSpacing=3D"0" role=3D"presentation"><tbody style=3D"width:100%"><tr st=
+yle=3D"width:100%"><td align=3D"left" data-id=3D"__react-email-column"><p i=
+d=3D"footer-text" style=3D"font-size:11px;line-height:16px;color:#000;font-=
+family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-weight:400;=
+margin:0;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Happy J=
+ob Hunting,</p><p id=3D"footer-text-bold" style=3D"font-size:11px;line-heig=
+ht:16px;color:#000;font-family:Inter, -apple-system, Roboto, Helvetica, san=
+s-serif;font-weight:700;margin:0;margin-top:0;margin-bottom:0;margin-left:0=
+;margin-right:0">The Jobright.ai Team</p></td><td data-id=3D"__react-email-=
+column" style=3D"text-align:right"><table cellPadding=3D"0" cellSpacing=3D"=
+0" align=3D"right"><tr><td align=3D"right"><img id=3D"footer-logo" alt=3D"J=
+obright.ai Logo" src=3D"https://static.jobright.ai/img/logo/logo_mail.png" =
+style=3D"display:block;outline:none;border:0;text-decoration:none;width:96p=
+x;height:24px"/></td></tr></table></td></tr></tbody></table></td></tr></tbo=
+dy></table><a href=3D"https://jobright.ai/?retarget=3Djobalert" id=3D"updat=
+e-job-alert-preference" style=3D"color:#000;text-decoration-line:none;font-=
+family:Inter, -apple-system, Roboto, Helvetica, sans-serif;font-size:11px;f=
+ont-style:normal;font-weight:400;line-height:16px" target=3D"_blank">Update=
+ Job Alert Preference</a><span style=3D"color:#000;margin:0 8px">|</span><a=
+ href=3D"https://us-west-2.user-subscription.com/uw/a6b0edf8-c4a4-458b-9614=
+-d14e91feefa1/2e4d55fa-3f39-45df-80db-7a51cdf244ed/010101a28b545c5e-1bfd85f=
+9-65b4-4e99-808a-196a10ee6f32-000000" id=3D"unsubscribe-link" style=3D"colo=
+r:#000;text-decoration-line:none;font-family:Inter, -apple-system, Roboto, =
+Helvetica, sans-serif;font-size:11px;font-style:normal;font-weight:400;line=
+-height:16px" target=3D"_blank">Unsubscribe</a></td></tr></tbody></table><!=
+--7--><!--/$--></body></html>

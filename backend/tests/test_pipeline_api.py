@@ -168,3 +168,19 @@ def test_ignoring_dismisses_its_new_roles_but_not_others(client, auth):
 def test_unknown_discovered_company_is_404(client, auth):
     for action in ("watch", "ignore", "restore"):
         assert client.post(f"/api/discovered/lever:nope/{action}", headers=auth()).status_code == 404
+
+
+def test_delete_posting_removes_tracked_role_its_application_and_drafts(client, auth):
+    from app.models import Outreach
+
+    store.put_posting("me", posting())
+    store.put_posting("me", posting("greenhouse:acme:2"))
+    app = client.post("/api/postings/greenhouse:acme:1/track", headers=auth()).json()
+    store.put_outreach("me", Outreach(outreachId=store.outreach_id("greenhouse:acme:1"), postingKey="greenhouse:acme:1",
+                                      company="Acme", title="T", requestedAt="2026-12-01T00:00:00Z", status="ready"))
+    assert client.delete("/api/postings/greenhouse:acme:1", headers=auth()).status_code == 204
+    assert [p["postingKey"] for p in client.get("/api/postings?status=all", headers=auth()).json()] == ["greenhouse:acme:2"]
+    assert client.get("/api/applications", headers=auth()).json() == []
+    assert store.list_outreach("me") == []
+    assert app["appId"]
+    assert client.delete("/api/postings/greenhouse:acme:1", headers=auth()).status_code == 404
