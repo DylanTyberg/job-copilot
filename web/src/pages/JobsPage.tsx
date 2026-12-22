@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useApi } from '../api'
 import { BriefBody } from '../components/BriefBody'
 import { OutreachPanel } from '../components/OutreachPanel'
 import { ScanBar } from '../components/ScanBar'
+import { GemMark } from '../components/GemMark'
 import { TryBox } from '../components/TryBox'
 import { hasContent, safeUrl, timeAgo } from '../lib/format'
 import {
   buildOpportunities, compareOpportunities, companySlug, isActive,
   type Opportunity, type SortBy, type StageKey,
 } from '../lib/opportunities'
+import { gemClass, levelOf, shortAge, shortSalary, SOURCES, sourceInfo, sourceOf, type SourceId } from '../lib/sources'
 import { DISMISS_REASONS, STAGES } from '../types'
 import type {
   Application, ApplicationInput, Brief, DismissReason, Fact, MailCategory, MailItem, Outreach, OutreachHandled,
@@ -52,6 +54,10 @@ const MAIL_LABELS: Record<MailCategory, string> = {
 const EMPTY: ApplicationInput = { company: '', title: '', url: '', stage: 'applied', notes: '' }
 
 const tier = (score: number) => (score >= 80 ? 'strong' : score >= 60 ? 'ok' : 'low')
+const ring = (score: number) => ({ '--pct': Math.max(4, Math.min(100, score)) }) as CSSProperties
+const DAY = 86_400_000
+const within = (iso: string | undefined, ms: number) => Boolean(iso) && Date.now() - new Date(iso!).getTime() < ms
+const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
 const toInput = (a: Application): ApplicationInput => ({ company: a.company, title: a.title, url: a.url, stage: a.stage, notes: a.notes })
 
 // ------------------------------------------------------------------ the page
@@ -73,6 +79,9 @@ export function JobsPage() {
   const [tab, setTab] = useState<DetailTab>('fit')
   const [minScore, setMinScore] = useState(0)
   const [sortBy, setSortBy] = useState<SortBy>('score')
+  const [query, setQuery] = useState('')
+  const [source, setSource] = useState<SourceId | null>(null)
+  const detailRef = useRef<HTMLDivElement>(null)
   const [adding, setAdding] = useState(false)
   const [form, setForm] = useState<ApplicationInput>(EMPTY)
   const [showMail, setShowMail] = useState(false)
@@ -132,20 +141,54 @@ export function JobsPage() {
     return c
   }, [all])
 
-  const shown = useMemo(() => {
+  const staged = useMemo(() => {
     const keep = (o: Opportunity) => {
       if (filter === 'active') return isActive(o)
       if (filter === 'rejected') return o.stage === 'rejected' || o.stage === 'withdrawn'
       return o.stage === filter
     }
-    return all
-      .filter(keep)
-      .filter((o) => !o.posting || o.stage !== 'found' || o.posting.score >= minScore)
-      .sort(compareOpportunities(sortBy))
-  }, [all, filter, minScore, sortBy])
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    const matches = (o: Opportunity) => {
+      const text = `${o.company} ${o.title} ${o.posting?.location ?? ''}`.toLowerCase()
+      return words.every((w) => text.includes(w))
+    }
+    return all.filter(keep).filter((o) => !o.posting || o.stage !== 'found' || o.posting.score >= minScore).filter(matches)
+  }, [all, filter, minScore, query])
+
+  // The legend counts what is in the stage you are looking at, so a gem with nothing in it is not offered.
+  const sourceCounts = useMemo(() => {
+    const c = new Map<SourceId, number>()
+    for (const o of staged) if (o.posting) c.set(sourceOf(o.posting), (c.get(sourceOf(o.posting)) ?? 0) + 1)
+    return c
+  }, [staged])
+
+  const shown = useMemo(
+    () => staged.filter((o) => !source || (o.posting && sourceOf(o.posting) === source)).sort(compareOpportunities(sortBy)),
+    [staged, source, sortBy],
+  )
+
+  const pulse = useMemo(() => {
+    const found = all.filter((o) => o.stage === 'found' && o.posting)
+    const appliedThisWeek = apps.filter((a) => a.history.some((e) => e.stage === 'applied' && within(e.at, 7 * DAY))).length
+    return {
+      strong: found.filter((o) => o.posting!.score >= 80).length,
+      fresh: found.filter((o) => within(o.posting!.firstSeenAt, DAY)).length,
+      inProgress: all.filter((o) => ['applied', 'screen', 'interview', 'offer'].includes(o.stage)).length,
+      appliedThisWeek,
+    }
+  }, [all, apps])
 
   const current = all.find((o) => o.key === selected) ?? shown[0]
+  // Changing what the list shows also clears the open role, so the details always match the list you are looking at.
+  const changeFilter = (f: Filter) => { setFilter(f); setSelected(undefined) }
+  const clearView = () => { setQuery(''); setSource(null); setSelected(undefined) }
   const hidden = filter === 'active' || filter === 'found' ? all.filter((o) => o.stage === 'found' && o.posting && o.posting.score < minScore).length : 0
+
+  const choose = useCallback((key: string) => {
+    setSelected(key)
+    // On a narrow screen the details sit under the list, so bring them into view.
+    if (window.innerWidth < 900) window.setTimeout(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30)
+  }, [])
 
   // ---- actions
 
@@ -165,6 +208,32 @@ export function JobsPage() {
     await loadMain()
     setTab('timeline')
   })
+  // j and k (or the arrow keys) walk the list, o opens the posting, t tracks a found role. Ignored while typing in a field.
+  const currentKey = current?.key
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      const at = shown.findIndex((o) => o.key === currentKey)
+      const move = (to: number) => {
+        const next = shown[Math.max(0, Math.min(shown.length - 1, to))]
+        if (!next) return
+        e.preventDefault()
+        setSelected(next.key)
+        document.querySelector(`[data-rowkey="${CSS.escape(next.key)}"]`)?.scrollIntoView({ block: 'nearest' })
+      }
+      if (e.key === 'j' || e.key === 'ArrowDown') move(at + 1)
+      else if (e.key === 'k' || e.key === 'ArrowUp') move(at - 1)
+      else if (e.key === 'o' && at >= 0) {
+        const link = safeUrl(shown[at].posting?.url ?? shown[at].app?.url ?? '')
+        if (link) window.open(link, '_blank', 'noopener,noreferrer')
+      } else if (e.key === 't' && at >= 0 && shown[at].stage === 'found' && shown[at].posting) void track(shown[at].posting!)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
   const dismiss = (p: Posting, reason: DismissReason) => act(async () => {
     await api.dismissPosting(p.postingKey, reason)
     setPostings((l) => l.filter((x) => x.postingKey !== p.postingKey))
@@ -253,10 +322,23 @@ export function JobsPage() {
       <ScanBar onFinished={() => { void loadMain(); window.setTimeout(() => void loadSide(), 8000) }} />
       <TryBox />
 
-      <div className="row toolbar" style={{ marginTop: '0.8rem' }}>
+      <div className="pulse" style={{ marginTop: '0.8rem' }}>
+        <button className="tile" style={{ '--g': 'var(--ok)' } as CSSProperties} title="Found roles that scored 80 or more"
+          onClick={() => { changeFilter('found'); setMinScore(80); clearView() }}>
+          <b>{pulse.strong}</b><span>strong matches waiting</span>
+        </button>
+        <button className="tile" title="Roles first seen in the last 24 hours, newest first"
+          onClick={() => { changeFilter('found'); setMinScore(0); setSortBy('newest'); clearView() }}>
+          <b>{pulse.fresh}</b><span>new in the last 24 hours</span>
+        </button>
+        <div className="tile"><b>{pulse.inProgress}</b><span>in your pipeline</span></div>
+        <div className="tile"><b>{pulse.appliedThisWeek}</b><span>applied this week</span></div>
+      </div>
+
+      <div className="row toolbar">
         <div className="grow chips">
           {FILTERS.filter((f) => ['active', 'found', 'dismissed'].includes(f.id) || (counts.get(f.id) ?? 0) > 0).map((f) => (
-            <button key={f.id} className={filter === f.id ? 'tab active' : 'tab'} onClick={() => setFilter(f.id)}>
+            <button key={f.id} className={filter === f.id ? 'tab active' : 'tab'} onClick={() => changeFilter(f.id)}>
               {f.label}
               {f.id !== 'dismissed' || dismissed ? ` ${counts.get(f.id) ?? 0}` : ''}
             </button>
@@ -333,32 +415,69 @@ export function JobsPage() {
 
       <div className="jobs">
         <div className="joblist">
-          <div className="row" style={{ marginBottom: '0.4rem' }}>
-            <label className="inline" title="Priority adds your ranking points (junior title, matching skills, freshness) to the fit score">
-              Sort
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
-                <option value="score">Fit score</option>
-                <option value="priority">Priority</option>
-              </select>
-            </label>
-            <label className="inline">
-              Found roles
-              <select value={minScore} onChange={(e) => setMinScore(Number(e.target.value))}>
-                <option value={70}>70 and up</option>
-                <option value={50}>50 and up</option>
-                <option value={0}>All</option>
-              </select>
-            </label>
+          <div className="listtools">
+            <div className="search">
+              <input
+                type="search"
+                value={query}
+                placeholder="Search company, title or place"
+                aria-label="Search roles"
+                onChange={(e) => { setQuery(e.target.value); setSelected(undefined) }}
+              />
+            </div>
+            <div className="legend" role="group" aria-label="Filter by source">
+              {SOURCES.filter((src) => (sourceCounts.get(src.id) ?? 0) > 0 || source === src.id).map((src) => (
+                <button
+                  key={src.id}
+                  className={`srcchip ${gemClass(src.id)} ${source === null ? '' : source === src.id ? 'on' : 'off'}`}
+                  title={`${src.label}: ${src.note} Click to show only these.`}
+                  aria-pressed={source === src.id}
+                  onClick={() => { setSource(source === src.id ? null : src.id); setSelected(undefined) }}
+                >
+                  <i />
+                  {src.label}
+                  <em>{sourceCounts.get(src.id) ?? 0}</em>
+                </button>
+              ))}
+            </div>
+            <div className="row" style={{ alignItems: 'center' }}>
+              <label className="inline" title="Priority adds your ranking points (junior title, matching skills, freshness) to the fit score">
+                Sort
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
+                  <option value="score">Fit score</option>
+                  <option value="priority">Priority</option>
+                  <option value="newest">Newest</option>
+                </select>
+              </label>
+              <label className="inline">
+                Found roles
+                <select value={minScore} onChange={(e) => setMinScore(Number(e.target.value))}>
+                  <option value={80}>80 and up</option>
+                  <option value={70}>70 and up</option>
+                  <option value={50}>50 and up</option>
+                  <option value={0}>All</option>
+                </select>
+              </label>
+              <span className="small muted num">{shown.length} shown</span>
+            </div>
           </div>
-          {!loaded && !error && <p className="muted">Loading…</p>}
+          {!loaded && !error && [0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton" />)}
           {loaded && shown.length === 0 && (
-            <p className="muted empty">
-              {filter === 'found'
-                ? 'No new roles waiting. Press Scan now, or open Saved, Applied or All to see the rest.'
-                : filter === 'active'
-                  ? 'Nothing here yet. Add companies under Preferences and press Scan now, or add an application.'
-                  : 'Nothing in this stage.'}
-            </p>
+            <div className="emptystate">
+              <GemMark className="gemmark" />
+              <p>
+                {query || source
+                  ? 'No roles match that search or source.'
+                  : filter === 'found'
+                    ? 'No new roles waiting. Press Scan now, or open Saved, Applied or All to see the rest.'
+                    : filter === 'active'
+                      ? 'Nothing here yet. Add companies under Preferences and press Scan now, or add an application.'
+                      : 'Nothing in this stage.'}
+              </p>
+              {(query || source) && (
+                <button onClick={clearView}>Clear search and source</button>
+              )}
+            </div>
           )}
           {hidden > 0 && <p className="muted small">{hidden} lower-scoring found roles hidden.</p>}
           <ul className="plain">
@@ -369,15 +488,20 @@ export function JobsPage() {
                 active={current?.key === o.key}
                 outreach={o.posting ? outreachByPosting.get(o.posting.postingKey) : undefined}
                 brief={briefBySlug.get(companySlug(o.company))}
-                onSelect={() => setSelected(o.key)}
+                onSelect={() => choose(o.key)}
               />
             ))}
           </ul>
+          {shown.length > 0 && (
+            <p className="keyhint">
+              <kbd>j</kbd> <kbd>k</kbd> move · <kbd>o</kbd> open posting · <kbd>t</kbd> track
+            </p>
+          )}
         </div>
 
-        <div className="jobdetail card">
+        <div ref={detailRef} className={`jobdetail card ${gemClass(current?.posting ? sourceOf(current.posting) : undefined)}`}>
           {!current ? (
-            <p className="muted">Select a role to see its details.</p>
+            <p className="muted detailbody" style={{ paddingTop: '1.2rem' }}>Select a role to see its details.</p>
           ) : (
             <Detail
               o={current}
@@ -405,25 +529,49 @@ function JobRow({ o, active, outreach, brief, onSelect }: {
   brief?: Brief
   onSelect: () => void
 }) {
-  const score = o.posting?.score
+  const p = o.posting
+  const src = p ? sourceOf(p) : undefined
+  const level = p ? levelOf(p.signals) : ''
+  const age = p ? shortAge(p.postedAt || p.firstSeenAt) : ''
+  const fresh = p ? within(p.firstSeenAt, 36 * 3_600_000) : false
+  const closed = o.stage === 'rejected' || o.stage === 'withdrawn' || o.stage === 'dismissed'
   return (
     <li>
-      <button className={active ? 'jobrow active' : 'jobrow'} onClick={onSelect}>
-        <span className={score === undefined ? 'score' : `score ${tier(score)}`}>{score ?? '–'}</span>
-        <span className="grow">
-          <strong>{o.title}</strong>
-          <span className="small muted block">
-            {[o.company, o.posting?.location].filter(Boolean).join(' · ')}
+      <button
+        data-rowkey={o.key}
+        className={`jobrow ${gemClass(src)}${active ? ' active' : ''}${closed ? ' closed' : ''}`}
+        aria-current={active}
+        onClick={onSelect}
+      >
+        <span className={p ? `score ${tier(p.score)}` : 'score'} style={p ? ring(p.score) : undefined} title={p ? 'Fit score out of 100' : 'No fit score'}>
+          {p ? p.score : '–'}
+        </span>
+        <span className="rowtext">
+          <span className="rowtitle">{o.title}</span>
+          <span className="rowsub">
+            <b>{o.company}</b>
+            {p?.location ? ` · ${p.location}` : ''}
+          </span>
+          <span className="rowchips">
+            {src ? <span className="chip src">{sourceInfo(src).label}</span> : <span className="chip">Added by you</span>}
+            {fresh && o.stage === 'found' && <span className="chip new">NEW</span>}
+            {p?.salary && <span className="chip money">{shortSalary(p.salary)}</span>}
+            {p?.workplace && <span className="chip">{cap(p.workplace)}</span>}
+            {level === 'open' && <span className="chip good" title="The posting welcomes new graduates">New-grad friendly</span>}
+            {level === 'closed' && <span className="chip bad" title="The posting asks for years of experience">Wants experience</span>}
           </span>
         </span>
-        <span className="chiprow">
-          {o.stage !== 'found' && <span className={`badge stage-${o.stage}`}>{o.stage}</span>}
-          {outreach?.status === 'running' && <span className="badge">drafting…</span>}
-          {outreach?.status === 'ready' && outreach.handled === 'new' && <span className="badge good">drafts</span>}
-          {outreach?.status === 'ready' && outreach.handled === 'contacted' && <span className="badge">contacted</span>}
-          {brief && (brief.status === 'running' || hasContent(brief)) && (
-            <span className="badge">{brief.status === 'running' ? 'researching…' : 'brief'}</span>
-          )}
+        <span className="rowage">
+          {age && <span title={p?.postedAt ? 'Posted' : 'First seen'}>{age}</span>}
+          <span className="chiprow">
+            {o.stage !== 'found' && <span className={`badge stage-${o.stage}`}>{o.stage}</span>}
+            {outreach?.status === 'running' && <span className="badge">drafting…</span>}
+            {outreach?.status === 'ready' && outreach.handled === 'new' && <span className="badge good">drafts</span>}
+            {outreach?.status === 'ready' && outreach.handled === 'contacted' && <span className="badge">contacted</span>}
+            {brief && (brief.status === 'running' || hasContent(brief)) && (
+              <span className="badge">{brief.status === 'running' ? 'researching…' : 'brief'}</span>
+            )}
+          </span>
         </span>
       </button>
     </li>
@@ -461,57 +609,78 @@ function Detail({ o, tab, onTab, outreach, brief, mail, facts, actions }: {
   // An application you added by hand has no fit score and no drafts, so those tabs are left out for it.
   const tabs = p ? TABS : TABS.filter((t) => t.id === 'brief' || t.id === 'timeline')
   const active = tabs.some((t) => t.id === tab) ? tab : tabs[0].id
+  const src = p ? sourceOf(p) : undefined
+  const level = p ? levelOf(p.signals) : ''
   return (
     <div>
-      <div className="row top">
-        {p && <span className={`score ${tier(p.score)}`} title="Fit score out of 100">{p.score}</span>}
-        <div className="grow">
-          <h2 style={{ margin: 0 }}>{o.title}</h2>
-          <div className="small muted">
-            {[o.company, p?.location, p?.workplace, p?.salary, p?.postedAt ? `posted ${timeAgo(p.postedAt)}` : ''].filter(Boolean).join(' · ')}
-            {link && (
-              <>
-                {' · '}
-                <a href={link} target="_blank" rel="noopener noreferrer">open posting</a>
-              </>
-            )}
+      <div className="detailhead">
+        <div className="detailtop">
+          {p && <span className={`score big ${tier(p.score)}`} style={ring(p.score)} title="Fit score out of 100">{p.score}</span>}
+          <div className="grow">
+            <h2>{o.title}</h2>
+            <div className="company">{o.company}</div>
           </div>
         </div>
-        {p && o.stage === 'found' && (
-          <>
-            <select
-              aria-label="Dismiss with a reason"
-              value=""
-              onChange={(e) => e.target.value && void actions.dismiss(p, e.target.value as DismissReason)}
-            >
-              <option value="">Dismiss…</option>
-              {DISMISS_REASONS.map((r) => (
-                <option key={r.value} value={r.value}>{r.label}</option>
+        <div className="detailchips">
+          {src && <span className="chip src" title={sourceInfo(src).note}>{sourceInfo(src).label}</span>}
+          {p?.location && <span className="chip">{p.location}</span>}
+          {p?.workplace && <span className="chip">{cap(p.workplace)}</span>}
+          {p?.salary && <span className="chip money">{p.salary}</span>}
+          {p?.postedAt && <span className="chip">Posted {timeAgo(p.postedAt)}</span>}
+          {p && !p.postedAt && <span className="chip">First seen {timeAgo(p.firstSeenAt)}</span>}
+          {level === 'open' && <span className="chip good">New-grad friendly</span>}
+          {level === 'closed' && <span className="chip bad">Wants experience</span>}
+        </div>
+        <div className="actions">
+          {link && (
+            <a className="button" href={link} target="_blank" rel="noopener noreferrer">
+              Open posting ↗
+            </a>
+          )}
+          {p && o.stage === 'found' && (
+            <>
+              <button className="primary" onClick={() => void actions.track(p)}>Track</button>
+              <select
+                aria-label="Dismiss with a reason"
+                value=""
+                onChange={(e) => e.target.value && void actions.dismiss(p, e.target.value as DismissReason)}
+              >
+                <option value="">Dismiss…</option>
+                {DISMISS_REASONS.map((r) => (
+                  <option key={r.value} value={r.value}>{r.label}</option>
+                ))}
+              </select>
+            </>
+          )}
+          {p && o.stage === 'dismissed' && (
+            <>
+              <button onClick={() => void actions.restore(p)}>Restore</button>
+              {p.dismissReason && <span className="small muted">{DISMISS_REASONS.find((r) => r.value === p.dismissReason)?.label ?? p.dismissReason}</span>}
+            </>
+          )}
+          {o.app && (
+            <select aria-label="Stage" value={o.app.stage} onChange={(e) => void actions.saveApp(o.app!.appId, { ...toInput(o.app!), stage: e.target.value as Stage })}>
+              {STAGES.map((s) => (
+                <option key={s}>{s}</option>
               ))}
             </select>
-            <button className="primary" onClick={() => void actions.track(p)}>Track</button>
-          </>
-        )}
-        {p && o.stage === 'dismissed' && (
-          <>
-            {p.dismissReason && <span className="small muted">{DISMISS_REASONS.find((r) => r.value === p.dismissReason)?.label ?? p.dismissReason}</span>}
-            <button onClick={() => void actions.restore(p)}>Restore</button>
-          </>
-        )}
-        {o.app && (
-          <select aria-label="Stage" value={o.app.stage} onChange={(e) => void actions.saveApp(o.app!.appId, { ...toInput(o.app!), stage: e.target.value as Stage })}>
-            {STAGES.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        )}
-        {p && (
-          <button className="danger" title="Delete this role for good" onClick={() => actions.deletePosting(p, o.app)}>
-            Delete
-          </button>
-        )}
+          )}
+          <span className="spacer" />
+          {p && (
+            <button className="ghost danger" title="Delete this role for good" onClick={() => actions.deletePosting(p, o.app)}>
+              Delete
+            </button>
+          )}
+        </div>
       </div>
 
+      <div className="detailbody">
+      {src && ['linkedin', 'jobright', 'adzuna', 'web'].includes(src) && (
+        <div className="sourcenote">
+          <strong>{sourceInfo(src).label}</strong>
+          <span>{sourceInfo(src).note} Open the posting to read the full description.</span>
+        </div>
+      )}
       <nav className="detailtabs">
         {tabs.map((t) => (
           <button key={t.id} className={active === t.id ? 'tab active' : 'tab'} onClick={() => onTab(t.id)}>
@@ -525,6 +694,7 @@ function Detail({ o, tab, onTab, outreach, brief, mail, facts, actions }: {
       {active === 'people' && <PeopleTab o={o} outreach={outreach} facts={facts} actions={actions} />}
       {active === 'brief' && <BriefTab o={o} brief={brief} actions={actions} />}
       {active === 'timeline' && <TimelineTab o={o} mail={mail} actions={actions} />}
+      </div>
     </div>
   )
 }
@@ -534,21 +704,16 @@ function FitTab({ o, facts, actions }: { o: Opportunity; facts: Map<string, stri
   if (!p) return null
   return (
     <div>
-      {p.source === 'alert' && (
-        <p className="small muted">
-          Found through a job-alert email, so this was scored from the title, company and place only. Open the posting to read the full description.
-        </p>
-      )}
-      {p.source === 'adzuna' && (
-        <p className="small muted">
-          Found through Adzuna, so this was scored from the title, company, place and a short excerpt only. Open the posting to read the full description.
-        </p>
-      )}
-      {p.summary && <p>{p.summary}</p>}
+      {p.summary && <p className="lead">{p.summary}</p>}
       {p.signals.length > 0 && (
-        <p className="small muted" title="Free ranking points. They decide which roles the model scores first.">
-          Ranked up: {p.signals.join(' · ')}
-        </p>
+        <>
+          <h4 title="Free ranking points. They decide which roles the model scores first.">Ranked up because</h4>
+          <div className="signals">
+            {p.signals.map((sig) => (
+              <span key={sig} className="chip">{sig}</span>
+            ))}
+          </div>
+        </>
       )}
       {p.reasons.length > 0 && (
         <>
@@ -568,7 +733,7 @@ function FitTab({ o, facts, actions }: { o: Opportunity; facts: Map<string, stri
       {p.concerns.length > 0 && (
         <>
           <h4>Concerns</h4>
-          <ul className="concerns small muted">
+          <ul className="concerns">
             {p.concerns.map((c, i) => (
               <li key={i}>{c}</li>
             ))}

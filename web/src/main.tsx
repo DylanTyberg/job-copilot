@@ -6,6 +6,9 @@ import './index.css'
 import App from './App.tsx'
 import { loadConfig } from './config.ts'
 import type { AppConfig } from './config.ts'
+import { applyTheme, storedTheme } from './lib/theme.ts'
+
+applyTheme(storedTheme()) // before the first paint, so a saved dark choice does not flash light
 
 function oidcSettings(config: AppConfig): AuthProviderProps {
   return {

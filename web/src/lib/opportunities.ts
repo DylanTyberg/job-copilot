@@ -44,12 +44,14 @@ const RANK: Record<StageKey, number> = {
   offer: 0, interview: 1, screen: 2, applied: 3, saved: 4, found: 5, rejected: 6, withdrawn: 7, dismissed: 8,
 }
 
-export type SortBy = 'score' | 'priority'
+export type SortBy = 'score' | 'priority' | 'newest'
 
-/** Further along first, then the best fit. Within "found", priority adds the free ranking points. */
+/** Further along first, then the best fit. Priority adds the free ranking points; newest puts the latest finds first. */
 export function compareOpportunities(sortBy: SortBy) {
   const value = (o: Opportunity) => (o.posting ? o.posting.score + (sortBy === 'priority' ? o.posting.points : 0) : 0)
-  return (a: Opportunity, b: Opportunity) => RANK[a.stage] - RANK[b.stage] || value(b) - value(a)
+  const seen = (o: Opportunity) => o.posting?.firstSeenAt ?? ''
+  return (a: Opportunity, b: Opportunity) =>
+    RANK[a.stage] - RANK[b.stage] || (sortBy === 'newest' ? seen(b).localeCompare(seen(a)) : 0) || value(b) - value(a)
 }
 
 export const CLOSED: StageKey[] = ['rejected', 'withdrawn']

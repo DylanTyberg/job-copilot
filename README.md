@@ -561,3 +561,23 @@ and an `Authorization: Bearer <mcpApiKey>` header (the key is in the `job-copilo
 - SMS alerts are deferred. When ready: register a toll-free number, verify your phone in the SNS SMS
   sandbox, then add an SMS subscription to the alerts topic with a filter policy on `severity`.
 - The budget is account-wide, not filtered to this project.
+
+## Reading the Jobs list at a glance
+
+Every role row is tinted by where it came from, and the same gem appears as a thin colour on the detail pane:
+
+| Source | Gem |
+| --- | --- |
+| Ashby | amethyst (purple) |
+| Greenhouse | emerald (green) |
+| Lever | topaz (yellow) |
+| LinkedIn alerts | sapphire (blue) |
+| Jobright alerts | amber (orange) |
+| Adzuna and web search | ruby (red); the chip on the row says which |
+| Workable, SmartRecruiters | onyx (grey) |
+
+The chips under each title show the source, a NEW mark for roles first seen in the last day and a half, the salary,
+onsite or hybrid, and whether the posting welcomes new graduates or asks for experience. The ring is the fit score. The
+legend above the list counts roles per source and doubles as a filter. Keys: `j` and `k` (or the arrows) move through the
+list, `o` opens the posting, `t` tracks a found role. The sun/moon button in the header switches between light, dark and
+following your system. The colours live in `web/src/index.css` (section 2) and the source rules in `web/src/lib/sources.ts`.

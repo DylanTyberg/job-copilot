@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useAuth } from 'react-oidc-context'
 import type { AppConfig } from './config'
+import { GemMark } from './components/GemMark'
+import { applyTheme, NEXT_THEME, storedTheme, THEME_ICON, THEME_LABEL, type Theme } from './lib/theme'
 import { ExamplesPage } from './pages/ExamplesPage'
 import { FactsPage } from './pages/FactsPage'
 import { JobsPage } from './pages/JobsPage'
@@ -18,6 +20,7 @@ const TABS: { id: Tab; label: string }[] = [
 export default function App({ config }: { config: AppConfig }) {
   const auth = useAuth()
   const [tab, setTab] = useState<Tab>('jobs')
+  const [theme, setTheme] = useState<Theme>(storedTheme)
 
   if (auth.isLoading) {
     return (
@@ -30,7 +33,7 @@ export default function App({ config }: { config: AppConfig }) {
   if (auth.error) {
     return (
       <div className="center">
-        <h1>Job Copilot</h1>
+        <h1><GemMark className="gemmark" /> Job Copilot</h1>
         <p className="error">Sign-in problem: {auth.error.message}</p>
         <button onClick={() => void auth.signinRedirect()}>Try again</button>
       </div>
@@ -40,7 +43,7 @@ export default function App({ config }: { config: AppConfig }) {
   if (!auth.isAuthenticated) {
     return (
       <div className="center">
-        <h1>Job Copilot</h1>
+        <h1><GemMark className="gemmark" /> Job Copilot</h1>
         <p className="muted">Your facts and preferences, used by agents to find and prepare for the right roles.</p>
         <button className="primary" onClick={() => void auth.signinRedirect()}>
           Sign in
@@ -48,6 +51,8 @@ export default function App({ config }: { config: AppConfig }) {
       </div>
     )
   }
+
+  const username = String(auth.user?.profile['cognito:username'] ?? '')
 
   const signOut = () => {
     // Cognito's logout endpoint ends the hosted-UI session too.
@@ -60,7 +65,10 @@ export default function App({ config }: { config: AppConfig }) {
   return (
     <div className="shell">
       <header>
-        <strong>Job Copilot</strong>
+        <div className="brand">
+          <GemMark />
+          <span>Job Copilot</span>
+        </div>
         <nav>
           {TABS.map((t) => (
             <button key={t.id} className={tab === t.id ? 'tab active' : 'tab'} onClick={() => setTab(t.id)}>
@@ -69,8 +77,20 @@ export default function App({ config }: { config: AppConfig }) {
           ))}
         </nav>
         <span className="spacer" />
-        <span className="muted small">{auth.user?.profile['cognito:username'] as string | undefined}</span>
-        <button onClick={signOut}>Sign out</button>
+        <button
+          className="ghost"
+          title={`${THEME_LABEL[theme]} (click to change)`}
+          aria-label={THEME_LABEL[theme]}
+          onClick={() => {
+            const next = NEXT_THEME[theme]
+            applyTheme(next)
+            setTheme(next)
+          }}
+        >
+          {THEME_ICON[theme]}
+        </button>
+        <span className="avatar" title={username}>{username.slice(0, 1) || '?'}</span>
+        <button className="ghost" onClick={signOut}>Sign out</button>
       </header>
       <main className={tab === 'jobs' ? 'wide' : undefined}>
         {tab === 'jobs' && <JobsPage />}

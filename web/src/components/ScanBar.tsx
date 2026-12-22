@@ -50,46 +50,79 @@ export function ScanBar({ onFinished }: { onFinished: () => void }) {
   return (
     <>
       <div className="card scanbar">
-        <div className="grow">
-          {running ? (
-            <strong>Scanning your watchlist…</strong>
-          ) : scan?.finishedAt ? (
-            <>
-              <strong>Last scan {timeAgo(scan.finishedAt)}</strong>
-              <span className="muted small">
-                {' '}
-                · {scan.companies} companies · {scan.postingsSeen} postings read · {scan.candidates} new matches ·{' '}
-                {scan.scored} scored · {scan.skipped} skipped · {scan.strong} strong
-                {scan.searches > 0 && ` · ${scan.searches} searches found ${scan.newCompanies} new companies and ${scan.webResults} single postings`}
-              </span>
-              <div className="small muted">
-                Model spend: {usd(scan.spentMicros)} this scan · {usd(scan.monthSpentMicros)}
-                {scan.monthBudgetMicros > 0 ? ` of ${usd(scan.monthBudgetMicros)}` : ''} this month
-              </div>
-            </>
-          ) : (
-            <span className="muted">No scans yet. The scout also runs twice a day on weekdays.</span>
-          )}
+        <div className="scanstate">
+          <span className={running ? 'pulsedot running' : scan?.finishedAt ? 'pulsedot' : 'pulsedot idle'} />
+          <div>
+            {running ? (
+              <strong>Scanning your watchlist…</strong>
+            ) : scan?.finishedAt ? (
+              <>
+                <strong>Scanned {timeAgo(scan.finishedAt)}</strong>
+                <div className="small muted">The scout also runs twice a day on weekdays.</div>
+              </>
+            ) : (
+              <span className="muted">No scans yet. The scout also runs twice a day on weekdays.</span>
+            )}
+          </div>
         </div>
+        {scan?.finishedAt && !running && (
+          <div className="stats">
+            <Stat n={scan.companies} label="companies" />
+            <Stat n={scan.postingsSeen} label="postings read" />
+            <Stat n={scan.candidates} label="new matches" />
+            <Stat n={scan.scored} label="scored" />
+            <Stat n={scan.strong} label="strong" />
+            <div title="Model spend this month">
+              <div className="stat">
+                <b>{usd(scan.monthSpentMicros)}</b>
+                <span>
+                  this month{scan.monthBudgetMicros > 0 ? ` of ${usd(scan.monthBudgetMicros)}` : ''} · {usd(scan.spentMicros)} this scan
+                </span>
+              </div>
+              {scan.monthBudgetMicros > 0 && (
+                <div className={scan.monthSpentMicros / scan.monthBudgetMicros > 0.8 ? 'meter hot' : 'meter'}>
+                  <i style={{ width: `${Math.min(100, Math.round((scan.monthSpentMicros / scan.monthBudgetMicros) * 100))}%` }} />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
         <button className="primary" disabled={running} onClick={() => void start()}>
           {running ? 'Scanning…' : 'Scan now'}
         </button>
       </div>
-      {error && <p className="error">{error}</p>}
-      {scan?.funnel && !running && <Funnel scan={scan} />}
-      {scan && scan.warnings.length > 0 && !running && (
-        <details className="warnings">
-          <summary>
-            {scan.warnings.length} note{scan.warnings.length === 1 ? '' : 's'} from the last scan
-          </summary>
-          <ul>
-            {scan.warnings.map((w) => (
-              <li key={w}>{w}</li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <div className="scanmeta">
+        {scan && scan.searches > 0 && !running && (
+          <span className="hint">
+            {scan.searches} searches found {scan.newCompanies} new companies and {scan.webResults} single postings
+            {scan.skipped > 0 && ` · ${scan.skipped} roles skipped after reading`}
+          </span>
+        )}
+        {error && <span className="error small">{error}</span>}
+        {scan?.funnel && !running && <Funnel scan={scan} />}
+        {scan && scan.warnings.length > 0 && !running && (
+          <details className="warnings">
+            <summary>
+              {scan.warnings.length} note{scan.warnings.length === 1 ? '' : 's'} from the last scan
+            </summary>
+            <ul>
+              {scan.warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
     </>
+  )
+}
+
+function Stat({ n, label }: { n: number; label: string }) {
+  return (
+    <div className="stat">
+      <b>{n.toLocaleString()}</b>
+      <span>{label}</span>
+    </div>
   )
 }
 
